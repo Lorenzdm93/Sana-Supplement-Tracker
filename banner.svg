@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="Sana — daily supplement and medicine tracker">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#181410"/>
+      <stop offset="0.55" stop-color="#13100C"/>
+      <stop offset="1" stop-color="#0D0A07"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#DCA24F" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#DCA24F" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#86A585" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#86A585" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F1C079"/>
+      <stop offset="0.5" stop-color="#DCA24F"/>
+      <stop offset="1" stop-color="#AE7C33"/>
+    </linearGradient>
+    <linearGradient id="arc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F1C079"/>
+      <stop offset="1" stop-color="#DCA24F"/>
+    </linearGradient>
+    <linearGradient id="bezelTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFECC8" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#FFECC8" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7"/>
+    </filter>
+  </defs>
+
+  <!-- ground -->
+  <rect width="1280" height="420" fill="url(#bg)"/>
+  <ellipse cx="980" cy="150" rx="420" ry="300" fill="url(#glowA)"/>
+  <ellipse cx="180" cy="400" rx="360" ry="240" fill="url(#glowB)"/>
+  <rect width="1280" height="200" fill="url(#bezelTop)"/>
+
+  <!-- hairline grid, apothecary ledger -->
+  <g stroke="#EFE7D6" stroke-opacity="0.045">
+    <line x1="0" y1="105" x2="1280" y2="105"/>
+    <line x1="0" y1="315" x2="1280" y2="315"/>
+  </g>
+
+  <!-- ============ LEFT: wordmark ============ -->
+  <!-- logo mark: capsule, half filled -->
+  <g transform="translate(96,86)">
+    <rect width="60" height="60" rx="15" fill="#1B1611" stroke="#DCA24F" stroke-opacity="0.28"/>
+    <g transform="rotate(-38 30 30)">
+      <rect x="17" y="12" width="26" height="36" rx="13" fill="none" stroke="url(#gold)" stroke-width="3"/>
+      <path d="M18 31h24v4a12 12 0 0 1-12 12 12 12 0 0 1-12-12v-4Z" fill="#86A585"/>
+      <path d="M30 12v36" stroke="#DCA24F" stroke-width="2.4" stroke-opacity="0.85"/>
+    </g>
+  </g>
+
+  <text x="176" y="132" font-family="Georgia, 'Times New Roman', serif" font-size="62" fill="#EFE7D6" letter-spacing="1">Sana</text>
+
+  <!-- rule -->
+  <line x1="98" y1="176" x2="250" y2="176" stroke="#DCA24F" stroke-opacity="0.5" stroke-width="1.5"/>
+
+  <text x="98" y="216" font-family="Georgia, 'Times New Roman', serif" font-size="27" font-style="italic" fill="#C6BAA4">Mens sana in corpore sano.</text>
+
+  <text x="98" y="262" font-family="Helvetica, Arial, sans-serif" font-size="21" fill="#948870">A daily checklist for your supplements and medicine —</text>
+  <text x="98" y="292" font-family="Helvetica, Arial, sans-serif" font-size="21" fill="#948870">with the reasons you take each one.</text>
+
+  <!-- feature chips -->
+  <g font-family="'Courier New', monospace" font-size="14" fill="#DCA24F" letter-spacing="1.6">
+    <g transform="translate(98,332)">
+      <rect width="152" height="38" rx="19" fill="#DCA24F" fill-opacity="0.09" stroke="#DCA24F" stroke-opacity="0.3"/>
+      <text x="76" y="24" text-anchor="middle">SWAP STACKS</text>
+    </g>
+    <g transform="translate(262,332)">
+      <rect width="176" height="38" rx="19" fill="#DCA24F" fill-opacity="0.09" stroke="#DCA24F" stroke-opacity="0.3"/>
+      <text x="88" y="24" text-anchor="middle">WEEK + MONTH</text>
+    </g>
+    <g transform="translate(450,332)">
+      <rect width="196" height="38" rx="19" fill="#86A585" fill-opacity="0.1" stroke="#86A585" stroke-opacity="0.32"/>
+      <text x="98" y="24" text-anchor="middle" fill="#A9C6A4">OFFLINE · ONE FILE</text>
+    </g>
+  </g>
+
+  <!-- ============ RIGHT: the dial ============ -->
+  <g transform="translate(1010,210)">
+    <circle r="150" fill="#DCA24F" fill-opacity="0.05" filter="url(#soft)"/>
+    <!-- ticks -->
+    <g stroke="#EFE7D6">
+      <g stroke-opacity="0.1" stroke-width="1">
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(6)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(12)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(18)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(24)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(36)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(42)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(48)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(54)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(66)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(72)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(78)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(84)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(96)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(102)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(108)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(114)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(126)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(132)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(138)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(144)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(156)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(162)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(168)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(174)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(186)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(192)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(198)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(204)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(216)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(222)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(228)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(234)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(246)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(252)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(258)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(264)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(276)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(282)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(288)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(294)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(306)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(312)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(318)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(324)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(336)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(342)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(348)"/>
+        <line x1="0" y1="-124" x2="0" y2="-131" transform="rotate(354)"/>
+      </g>
+      <g stroke-opacity="0.24" stroke-width="1.8">
+        <line x1="0" y1="-120" x2="0" y2="-131"/>
+        <line x1="0" y1="-120" x2="0" y2="-131" transform="rotate(30)"/>
+        <line x1="0" y1="-120" x2="0" y2="-131" transform="rotate(60)"/>
+        <line x1="0" y1="-120" x2="0" y2="-131" transform="rotate(90)"/>
+        <line x1="0" y1="-120" x2="0" y2="-131" transform="rotate(120)"/>
+        <line x1="0" y1="-120" x2="0" y2="-131" transform="rotate(150)"/>
+        <line x1="0" y1="-120" x2="0" y2="-131" transform="rotate(180)"/>
+        <line x1="0" y1="-120" x2="0" y2="-131" transform="rotate(210)"/>
+        <line x1="0" y1="-120" x2="0" y2="-131" transform="rotate(240)"/>
+        <line x1="0" y1="-120" x2="0" y2="-131" transform="rotate(270)"/>
+        <line x1="0" y1="-120" x2="0" y2="-131" transform="rotate(300)"/>
+        <line x1="0" y1="-120" x2="0" y2="-131" transform="rotate(330)"/>
+      </g>
+    </g>
+
+    <!-- track + progress: 8 of 10 doses -->
+    <circle r="112" fill="none" stroke="#EFE7D6" stroke-opacity="0.07" stroke-width="13"/>
+    <circle r="112" fill="none" stroke="url(#arc)" stroke-width="13" stroke-linecap="round"
+            stroke-dasharray="563 704" transform="rotate(-90)"/>
+
+    <text x="0" y="6" text-anchor="middle" font-family="'Courier New', monospace" font-size="54" fill="#DCA24F">8<tspan fill="#948870"> / 10</tspan></text>
+    <text x="0" y="38" text-anchor="middle" font-family="'Courier New', monospace" font-size="13" fill="#948870" letter-spacing="3.4">DOSES TAKEN</text>
+  </g>
+
+  <!-- capsule row along the bottom right -->
+  <g transform="translate(806,376)">
+    <!-- capsule, filled -->
+    <g transform="rotate(-38 14 14)">
+      <rect x="4" y="1" width="20" height="27" rx="10" fill="none" stroke="#DCA24F" stroke-width="2.2"/>
+      <path d="M14.6 1H21a3 3 0 0 1 3 3v21a3 3 0 0 1-3 3h-6.4V1Z" fill="#DCA24F"/>
+      <path d="M14 1v27" stroke="#DCA24F" stroke-width="2"/>
+    </g>
+    <!-- tablet -->
+    <g transform="translate(52,0)">
+      <circle cx="14" cy="14" r="12.5" fill="#86A585" stroke="#86A585" stroke-width="2"/>
+      <path d="M14 2v24" stroke="#141A12" stroke-opacity="0.45" stroke-width="2"/>
+    </g>
+    <!-- softgel -->
+    <g transform="translate(104,0)">
+      <ellipse cx="14" cy="14" rx="13.5" ry="10.5" fill="#DCA24F" fill-opacity="0.9" stroke="#DCA24F" stroke-width="2"/>
+      <ellipse cx="9.5" cy="10.5" rx="4" ry="2.4" fill="#FFF" fill-opacity="0.35"/>
+    </g>
+    <!-- empty capsule (untaken) -->
+    <g transform="translate(156,0)" opacity="0.5">
+      <g transform="rotate(-38 14 14)">
+        <rect x="4" y="1" width="20" height="27" rx="10" fill="none" stroke="#EFE7D6" stroke-opacity="0.5" stroke-width="2.2"/>
+        <path d="M14 1v27" stroke="#EFE7D6" stroke-opacity="0.5" stroke-width="2"/>
+      </g>
+    </g>
+  </g>
+</svg>

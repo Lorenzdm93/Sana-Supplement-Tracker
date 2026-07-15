@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<meta name="theme-color" content="#13100C">
+<title>Sana — Daily Apothecary</title>
+<meta name="description" content="Sana — a precision daily tracker for supplements and medicine. Build stacks, check off your regimen, and read what each compound does.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Instrument+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2313100C'/%3E%3Cg transform='rotate(-38 16 16)'%3E%3Crect x='9' y='6.5' width='14' height='19' rx='7' fill='none' stroke='%23DCA24F' stroke-width='2'/%3E%3Cpath d='M9 16h14' stroke='%23DCA24F' stroke-width='1.4'/%3E%3Crect x='9.9' y='16.6' width='12.2' height='8.3' rx='6.1' fill='%2386A585'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+/* ============ RESET ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button,input,select,textarea{font:inherit;color:inherit;background:none;border:none}
+button{cursor:pointer}
+ul{list-style:none}
+a{color:inherit;text-decoration:none}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:4px}
+::selection{background:rgba(220,162,79,.28);color:var(--ink)}
+
+/* ============ TOKENS ============ */
+:root{
+  --bg:#13100C; --bg-2:#0D0A07; --panel:#1B1611; --panel-2:#221C15; --raised:#282016;
+  --well:#100C08;
+  --ink:#EFE7D6; --ink-dim:#C6BAA4; --muted:#948870; --faint:#6B6252;
+  --amber:#DCA24F; --amber-bright:#F1C079; --amber-deep:#AE7C33;
+  --sage:#86A585; --sage-bright:#A9C6A4;
+  --line:rgba(239,231,214,.085); --line-2:rgba(239,231,214,.15);
+  --shadow:0 18px 40px -22px rgba(0,0,0,.85);
+  --well-shadow:inset 0 1px 2px rgba(0,0,0,.55), inset 0 0 0 1px rgba(0,0,0,.25);
+  --bezel:linear-gradient(180deg, rgba(255,236,200,.10), rgba(255,236,200,0) 42%);
+  --font-d:"Fraunces",Georgia,serif;
+  --font-b:"Instrument Sans",system-ui,sans-serif;
+  --font-m:"Spline Sans Mono",ui-monospace,monospace;
+  --r:16px; --r-lg:22px; --r-sm:11px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --nav-h:66px;
+}
+
+/* ============ BASE ============ */
+body{
+  font-family:var(--font-b);
+  color:var(--ink);
+  background:
+    radial-gradient(120% 80% at 50% -8%, rgba(220,162,79,.055), transparent 55%),
+    radial-gradient(90% 60% at 100% 12%, rgba(134,165,133,.045), transparent 60%),
+    var(--bg);
+  background-attachment:fixed;
+  line-height:1.5;
+  letter-spacing:.005em;
+}
+.app-scroll{
+  max-width:560px; margin:0 auto; min-height:100dvh;
+  padding:0 18px calc(var(--nav-h) + var(--safe-b) + 26px);
+}
+h1,h2,h3{font-family:var(--font-d);font-weight:500;line-height:1.14;letter-spacing:-.01em}
+.mono{font-family:var(--font-m);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+/* eyebrow */
+.eyebrow{
+  font-family:var(--font-m);font-size:10.5px;font-weight:500;
+  letter-spacing:.24em;text-transform:uppercase;color:var(--muted);
+  display:flex;align-items:center;gap:10px;
+}
+.eyebrow::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line-2),transparent)}
+
+/* ============ TOP BAR ============ */
+.topbar{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 2px 12px;
+  background:linear-gradient(180deg,var(--bg) 62%,rgba(19,16,12,0));
+  backdrop-filter:blur(2px);
+}
+.wordmark{display:flex;align-items:center;gap:10px}
+.wordmark .mk{width:30px;height:30px;flex:none}
+.wordmark .nm{font-family:var(--font-d);font-size:23px;font-weight:500;letter-spacing:.02em}
+.wordmark .nm b{color:var(--amber);font-weight:500}
+.topbar-act{display:flex;gap:8px}
+.icon-btn{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  color:var(--ink-dim);background:var(--panel);border:1px solid var(--line);
+  transition:color .18s, background .18s, transform .1s;
+}
+.icon-btn:hover{color:var(--amber);background:var(--panel-2)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:19px;height:19px}
+
+/* ============ BUTTONS ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:46px;padding:0 18px;border-radius:13px;
+  font-family:var(--font-b);font-weight:600;font-size:14.5px;letter-spacing:.01em;
+  border:1px solid var(--line-2);color:var(--ink-dim);background:var(--panel);
+  transition:transform .1s, background .18s, color .18s, border-color .18s;
+}
+.btn svg{width:18px;height:18px}
+.btn:active{transform:scale(.975)}
+.btn:hover{background:var(--panel-2);color:var(--ink)}
+.btn-amber{
+  color:#20170A;border:none;
+  background:linear-gradient(180deg,var(--amber-bright),var(--amber) 55%,var(--amber-deep));
+  box-shadow:inset 0 1px 0 rgba(255,247,230,.5), 0 10px 22px -12px rgba(220,162,79,.7);
+  font-weight:600;
+}
+.btn-amber:hover{color:#1a1206;background:linear-gradient(180deg,#f7cd8c,var(--amber-bright) 55%,var(--amber))}
+.btn-ghost{background:transparent;border-color:var(--line-2)}
+.btn-danger{color:#e8b3a0;border-color:rgba(199,123,84,.35)}
+.btn-danger:hover{background:rgba(199,123,84,.12);color:#f0c3b2}
+.btn-sm{height:38px;padding:0 13px;font-size:13px;border-radius:11px}
+.btn-block{width:100%}
+.btn:disabled{opacity:.4;pointer-events:none}
+
+/* ============ CARD / PANEL ============ */
+.panel{
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border:1px solid var(--line);border-radius:var(--r-lg);
+  box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.panel::before{content:"";position:absolute;inset:0 0 auto;height:60%;background:var(--bezel);pointer-events:none}
+.pad{padding:18px}
+.pad-lg{padding:22px}
+
+/* ============ TODAY: date nav ============ */
+.datebar{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px 0 16px}
+.datebar .d-nav{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:var(--ink-dim);border:1px solid var(--line);background:var(--panel)}
+.datebar .d-nav:hover{color:var(--amber);background:var(--panel-2)}
+.datebar .d-nav:disabled{opacity:.3;pointer-events:none}
+.datebar .d-cur{flex:1;text-align:center;line-height:1.15}
+.datebar .d-day{font-family:var(--font-d);font-size:19px}
+.datebar .d-sub{font-family:var(--font-m);font-size:11px;color:var(--muted);letter-spacing:.05em;margin-top:1px}
+.datebar .d-today-tag{display:inline-block;margin-top:3px;font-family:var(--font-m);font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--amber)}
+
+/* ============ DOSE GAUGE ============ */
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;padding:6px 0 2px}
+.gauge{position:relative;width:190px;height:190px}
+.gauge svg{width:100%;height:100%;transform:rotate(-90deg)}
+.gauge .g-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.gauge .g-count{font-family:var(--font-m);font-size:38px;font-weight:500;line-height:1;letter-spacing:-.02em}
+.gauge .g-count b{color:var(--amber);font-weight:500}
+.gauge .g-of{color:var(--muted)}
+.gauge .g-label{font-family:var(--font-m);font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.gauge .g-pct{font-family:var(--font-d);font-size:13px;color:var(--sage-bright);margin-top:2px}
+.gauge.done .g-count b{color:var(--sage-bright)}
+
+/* ---- stacks followed today ---- */
+.stoday{margin-top:18px}
+.stoday-head{display:flex;align-items:center;gap:12px;margin-bottom:11px}
+.stoday-head .eyebrow::after{display:none}
+.stoday-change{margin-left:auto;font-family:var(--font-m);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);padding:7px 12px;border-radius:999px;background:rgba(220,162,79,.1);flex:none}
+.stoday-change:hover{background:rgba(220,162,79,.2)}
+.stoday-hint{font-size:11.5px;color:var(--muted);line-height:1.5;padding:2px 2px 0}
+
+.scard{
+  display:flex;align-items:stretch;margin-bottom:9px;
+  border-radius:var(--r);border:1px solid var(--line);overflow:hidden;
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  position:relative;transition:border-color .2s;
+}
+.scard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c);opacity:.5;z-index:1}
+.scard.focused{border-color:var(--c)}
+.scard.focused::before{opacity:1}
+.scard.done::before{background:var(--sage);opacity:1}
+.scard-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:12px 6px 12px 16px;text-align:left}
+.scard-emoji{font-size:19px;line-height:1;flex:none}
+.scard-body{flex:1;min-width:0}
+.scard-name{display:flex;align-items:center;gap:7px;font-weight:600;font-size:14.5px;line-height:1.2}
+.scard-only{font-family:var(--font-m);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--c);padding:2px 6px;border-radius:999px;border:1px solid var(--c)}
+.scard-bar{display:block;height:5px;border-radius:3px;background:var(--well);box-shadow:var(--well-shadow);overflow:hidden;margin-top:7px}
+.scard-bar i{display:block;height:100%;border-radius:3px;background:var(--c);transition:width .35s cubic-bezier(.4,0,.2,1)}
+.scard.done .scard-bar i{background:var(--sage)}
+.scard-count{font-size:12px;color:var(--muted);flex:none;padding-right:4px}
+.scard-take{
+  flex:none;width:54px;display:grid;place-items:center;
+  border-left:1px solid var(--line);color:var(--faint);
+  transition:background .18s, color .18s;
+}
+.scard-take svg{width:19px;height:19px}
+.scard-take:hover{background:rgba(220,162,79,.1);color:var(--amber)}
+.scard-take.on{background:rgba(134,165,133,.16);color:var(--sage-bright)}
+.scard-take.on:hover{background:rgba(134,165,133,.24)}
+
+/* provenance dots on a merged dose */
+.prov{display:inline-flex;align-items:center;gap:3px;margin-left:2px}
+.prov i{width:7px;height:7px;border-radius:50%;display:block}
+.prov-n{font-family:var(--font-m);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-left:3px}
+
+/* take-all on a time group */
+.th-all{
+  font-family:var(--font-m);font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--muted);padding:6px 10px;border-radius:8px;border:1px solid var(--line);flex:none;
+  margin-left:10px;transition:.15s;
+}
+.th-all:hover{color:var(--amber);border-color:rgba(220,162,79,.35);background:rgba(220,162,79,.08)}
+
+/* picker checkbox + summary */
+.pr-box{width:24px;height:24px;border-radius:7px;border:1.6px solid var(--line-2);display:grid;place-items:center;color:transparent;flex:none;transition:.18s}
+.pr-box.on{background:var(--amber);border-color:var(--amber);color:#20170A}
+.pr-box svg{width:15px;height:15px}
+.pick-sum{display:flex;align-items:center;gap:14px;padding:14px 15px;margin-top:12px;border-radius:14px;background:var(--well);box-shadow:var(--well-shadow)}
+.pick-sum .ps-n{font-size:28px;color:var(--amber);line-height:1;flex:none}
+.pick-sum .ps-t{font-size:13px;color:var(--ink-dim);line-height:1.45}
+.pick-sum .ps-sh{display:block;font-size:11.5px;color:var(--sage-bright);margin-top:3px}
+
+/* ============ TIMING GROUP ============ */
+.tgroup{margin-top:22px}
+.tgroup-head{display:flex;align-items:baseline;gap:10px;margin-bottom:11px}
+.tgroup-head .th-i{color:var(--amber);display:grid;place-items:center}
+.tgroup-head .th-i svg{width:15px;height:15px}
+.tgroup-head h3{font-size:16px}
+.tgroup-head .th-count{margin-left:auto;font-family:var(--font-m);font-size:11px;color:var(--muted);flex:none}
+
+/* dose card */
+.dose-card{
+  display:flex;align-items:center;gap:14px;padding:13px 14px;margin-bottom:9px;
+  border-radius:var(--r);border:1px solid var(--line);
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  transition:border-color .2s, background .2s, transform .08s;
+  position:relative;overflow:hidden;
+}
+.dose-card:active{transform:scale(.992)}
+.dose-card.taken{border-color:rgba(134,165,133,.3)}
+.dose-card.taken::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--sage)}
+.dose-cap{width:44px;height:44px;flex:none}
+.dose-main{flex:1;min-width:0}
+.dose-name{font-weight:600;font-size:15px;line-height:1.2;display:flex;align-items:center;gap:7px}
+.dose-name .info-dot{width:16px;height:16px;flex:none;color:var(--muted)}
+.dose-meta{font-family:var(--font-m);font-size:11.5px;color:var(--muted);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 9px}
+.dose-meta .dm-dose{color:var(--ink-dim)}
+.dose-take{font-size:11px;color:var(--faint);margin-top:2px;font-style:italic;font-family:var(--font-d)}
+.dose-card.taken .dose-name{color:var(--ink-dim)}
+.check{width:26px;height:26px;flex:none;border-radius:8px;border:1.6px solid var(--line-2);display:grid;place-items:center;color:transparent;transition:.2s}
+.dose-card.taken .check{background:var(--sage);border-color:var(--sage);color:#141a12}
+.check svg{width:15px;height:15px}
+
+/* empty state */
+.empty{text-align:center;padding:40px 20px;color:var(--muted)}
+.empty .e-cap{width:64px;height:64px;margin:0 auto 14px;opacity:.7}
+.empty h3{font-size:19px;color:var(--ink-dim);margin-bottom:6px}
+.empty p{font-size:13.5px;max-width:280px;margin:0 auto 16px;line-height:1.55}
+
+/* ============ SECTION HEAD (screens) ============ */
+.screen-head{padding:2px 2px 4px;margin-bottom:4px}
+.screen-head h1{font-size:29px;letter-spacing:-.02em}
+.screen-head p{color:var(--muted);font-size:13.5px;margin-top:4px}
+
+/* ============ STACKS ============ */
+.stack-list{display:flex;flex-direction:column;gap:12px;margin-top:16px}
+.stack-row{display:flex;align-items:center;gap:14px;padding:15px 16px;cursor:pointer}
+.stack-row .sr-emoji{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none;background:var(--well);box-shadow:var(--well-shadow);position:relative}
+.stack-row .sr-emoji::after{content:"";position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--dot,var(--amber));opacity:.55}
+.stack-row .sr-main{flex:1;min-width:0}
+.stack-row .sr-name{font-family:var(--font-d);font-size:17px;display:flex;align-items:center;gap:9px}
+.stack-row .sr-active{font-family:var(--font-m);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#20170A;background:var(--amber);padding:2px 7px;border-radius:999px}
+.stack-row .sr-meta{font-family:var(--font-m);font-size:11.5px;color:var(--muted);margin-top:3px}
+.stack-row .sr-go{color:var(--faint)}
+.stack-row .sr-go svg{width:18px;height:18px}
+.stack-row:hover .sr-go{color:var(--amber)}
+
+/* stack editor */
+.editor-field{margin-bottom:18px}
+.editor-field > label{display:block;font-family:var(--font-m);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.txt-input,.num-input,select.sel{
+  width:100%;height:48px;padding:0 14px;border-radius:12px;
+  background:var(--well);border:1px solid var(--line-2);box-shadow:var(--well-shadow);
+  color:var(--ink);font-size:15px;font-family:var(--font-b);
+}
+.txt-input::placeholder{color:var(--faint)}
+.txt-input:focus,.num-input:focus,select.sel:focus{border-color:var(--amber)}
+select.sel{-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23948870' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.num-input{font-family:var(--font-m)}
+
+/* swatch + emoji picker */
+.swatch-row{display:flex;gap:10px;flex-wrap:wrap}
+.swatch{width:34px;height:34px;border-radius:9px;border:2px solid transparent;position:relative}
+.swatch.on{border-color:var(--ink)}
+.swatch.on::after{content:"";position:absolute;inset:0;border-radius:7px;box-shadow:inset 0 0 0 2px var(--bg)}
+.emoji-row{display:flex;gap:8px;flex-wrap:wrap}
+.emoji-pick{width:42px;height:42px;border-radius:11px;font-size:20px;display:grid;place-items:center;background:var(--well);border:1.5px solid var(--line);box-shadow:var(--well-shadow)}
+.emoji-pick.on{border-color:var(--amber)}
+
+/* item list in editor */
+.item-row{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:14px;border:1px solid var(--line);background:var(--panel);margin-bottom:9px}
+.item-row .ir-cap{width:36px;height:36px;flex:none}
+.item-row .ir-main{flex:1;min-width:0}
+.item-row .ir-name{font-weight:600;font-size:14.5px}
+.item-row .ir-meta{font-family:var(--font-m);font-size:11px;color:var(--muted);margin-top:2px}
+.item-row .ir-del{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--faint);flex:none}
+.item-row .ir-del:hover{color:#d98a6d;background:rgba(199,123,84,.12)}
+.item-row .ir-del svg{width:16px;height:16px}
+
+/* timing chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  padding:9px 13px;border-radius:11px;font-size:13px;font-weight:500;
+  border:1px solid var(--line-2);color:var(--ink-dim);background:var(--well);
+  display:inline-flex;align-items:center;gap:6px;transition:.15s;
+}
+.chip svg{width:14px;height:14px;opacity:.7}
+.chip.on{border-color:var(--amber);color:var(--amber-bright);background:rgba(220,162,79,.12)}
+.chip.on svg{opacity:1}
+
+/* ============ HISTORY ============ */
+.stat-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+.stat{padding:15px 12px;text-align:center}
+.stat .s-val{font-family:var(--font-m);font-size:26px;font-weight:500;color:var(--amber);line-height:1}
+.stat .s-val.sage{color:var(--sage-bright)}
+.stat .s-val small{font-size:14px;color:var(--muted)}
+.stat .s-lab{font-family:var(--font-m);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+
+.sec-title{display:flex;align-items:center;justify-content:space-between;margin:26px 0 12px}
+.sec-title h2{font-size:19px}
+.sec-nav{display:flex;align-items:center;gap:4px}
+.sec-nav button{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:var(--ink-dim);border:1px solid var(--line);background:var(--panel)}
+.sec-nav button:hover{color:var(--amber)}
+.sec-nav button:disabled{opacity:.3;pointer-events:none}
+.sec-nav .sn-label{font-family:var(--font-m);font-size:12px;color:var(--ink-dim);min-width:118px;text-align:center;letter-spacing:.02em}
+
+/* week strip */
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.wday{text-align:center}
+.wday .wd-lab{font-family:var(--font-m);font-size:9.5px;color:var(--faint);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.wday .wd-cell{aspect-ratio:1;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:var(--well);border:1px solid var(--line);box-shadow:var(--well-shadow);position:relative}
+.wday .wd-num{font-family:var(--font-m);font-size:12px;color:var(--ink-dim)}
+.wday .wd-mini{font-family:var(--font-m);font-size:8.5px;color:var(--muted)}
+.wday.today .wd-cell{border-color:var(--amber)}
+.wday .wd-dot{position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%}
+
+/* month calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .cal-dow{font-family:var(--font-m);font-size:9px;color:var(--faint);text-align:center;text-transform:uppercase;letter-spacing:.08em;padding-bottom:4px}
+.cal .cday{aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-family:var(--font-m);font-size:12px;position:relative;border:1px solid transparent}
+.cal .cday.empty{background:transparent}
+.cal .cday.filled{color:var(--ink)}
+.cal .cday.today-c{box-shadow:inset 0 0 0 1.5px var(--amber)}
+.cal .cday .cd-dot{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%}
+
+/* heatmap */
+.heat-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;margin:0 -2px}
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px;min-width:min-content;padding:2px}
+.heat i{width:13px;height:13px;border-radius:3.5px;background:var(--well);box-shadow:inset 0 0 0 1px rgba(255,255,255,.02)}
+.heat-legend{display:flex;align-items:center;gap:7px;justify-content:flex-end;margin-top:10px;font-family:var(--font-m);font-size:10px;color:var(--muted)}
+.heat-legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+
+/* consistency list */
+.consist{margin-top:10px}
+.consist .cr{display:flex;align-items:center;gap:12px;padding:10px 2px}
+.consist .cr-name{font-size:13.5px;font-weight:500;flex:none;width:38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.consist .cr-bar{flex:1;height:7px;border-radius:4px;background:var(--well);box-shadow:var(--well-shadow);overflow:hidden}
+.consist .cr-bar span{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--amber-deep),var(--amber))}
+.consist .cr-pct{font-family:var(--font-m);font-size:11.5px;color:var(--ink-dim);width:38px;text-align:right;flex:none}
+
+/* ============ LIBRARY ============ */
+.search-wrap{position:relative;margin:14px 0 6px}
+.search-wrap svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--muted)}
+.search-wrap input{width:100%;height:48px;padding:0 14px 0 42px;border-radius:13px;background:var(--well);border:1px solid var(--line-2);box-shadow:var(--well-shadow);color:var(--ink);font-size:15px}
+.search-wrap input::placeholder{color:var(--faint)}
+.search-wrap input:focus{border-color:var(--amber)}
+
+.cat-scroll{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:10px 2px 4px;margin:0 -2px}
+.cat-scroll::-webkit-scrollbar{display:none}
+.cat-pill{white-space:nowrap;padding:8px 14px;border-radius:999px;font-size:12.5px;font-weight:500;border:1px solid var(--line-2);color:var(--muted);background:var(--panel);flex:none}
+.cat-pill.on{color:#20170A;background:var(--amber);border-color:var(--amber);font-weight:600}
+
+.lib-grid{margin-top:12px}
+.lib-card{display:flex;align-items:center;gap:13px;padding:13px 14px;margin-bottom:9px;cursor:pointer}
+.lib-card .lc-cap{width:40px;height:40px;flex:none}
+.lib-card .lc-main{flex:1;min-width:0}
+.lib-card .lc-name{font-family:var(--font-d);font-size:16px;line-height:1.15}
+.lib-card .lc-sum{font-size:12px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lib-card .lc-cat{font-family:var(--font-m);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);flex:none;align-self:flex-start;margin-top:3px}
+
+/* ============ MODAL ============ */
+.modal-root{position:fixed;inset:0;z-index:100;display:none}
+.modal-root.open{display:block}
+.scrim{position:absolute;inset:0;background:rgba(8,6,4,.68);backdrop-filter:blur(3px);opacity:0;transition:opacity .22s}
+.modal-root.open .scrim{opacity:1}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;
+  max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:linear-gradient(180deg,var(--panel-2),var(--panel));
+  border-radius:24px 24px 0 0;border-top:1px solid var(--line-2);
+  box-shadow:0 -20px 50px -20px rgba(0,0,0,.8);
+  padding:8px 20px calc(24px + var(--safe-b));
+  transform:translateY(100%);transition:transform .3s cubic-bezier(.32,.72,0,1);
+}
+.modal-root.open .sheet{transform:translateY(0)}
+.sheet .grab{width:38px;height:4px;border-radius:2px;background:var(--line-2);margin:8px auto 14px}
+.sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sheet-head h2{font-size:22px;line-height:1.1}
+.sheet-head .sh-close{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:var(--muted);background:var(--well);flex:none}
+.sheet-head .sh-close:hover{color:var(--ink)}
+
+/* info modal */
+.info-cat{display:inline-flex;align-items:center;gap:7px;font-family:var(--font-m);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin-bottom:12px}
+.info-cat .ic-cap{width:22px;height:22px}
+.info-sum{font-size:14.5px;line-height:1.6;color:var(--ink-dim);margin-bottom:20px}
+.info-block{margin-bottom:18px}
+.info-block .ib-lab{font-family:var(--font-m);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.info-benefits{display:flex;flex-direction:column;gap:8px}
+.info-benefits li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink)}
+.info-benefits li svg{width:15px;height:15px;color:var(--sage);flex:none;margin-top:3px}
+.info-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.info-fact{padding:12px 13px;border-radius:13px;background:var(--well);box-shadow:var(--well-shadow)}
+.info-fact .if-lab{font-family:var(--font-m);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
+.info-fact .if-val{font-size:13.5px;color:var(--ink);font-family:var(--font-m)}
+.info-fact.wide{grid-column:1/-1}
+.info-caution{display:flex;gap:11px;padding:13px 14px;border-radius:13px;background:rgba(199,123,84,.09);border:1px solid rgba(199,123,84,.22);font-size:13px;line-height:1.55;color:#e2c0ac}
+.info-caution svg{width:17px;height:17px;color:#d08c68;flex:none;margin-top:2px}
+
+/* stack picker rows */
+.pick-row{display:flex;align-items:center;gap:13px;padding:14px 14px;border-radius:14px;border:1px solid var(--line);background:var(--panel);margin-bottom:9px;width:100%;text-align:left}
+.pick-row.on{border-color:var(--amber);background:rgba(220,162,79,.08)}
+.pick-row .pr-emoji{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:var(--well);box-shadow:var(--well-shadow);flex:none}
+.pick-row .pr-name{flex:1;font-weight:600;font-size:15px}
+.pick-row .pr-meta{font-family:var(--font-m);font-size:11px;color:var(--muted)}
+.pick-row .pr-check{width:22px;height:22px;color:var(--amber)}
+
+/* library search results in item modal */
+.picklib{max-height:38dvh;overflow-y:auto;margin:4px -4px 0;padding:0 4px}
+.picklib .pl-row{display:flex;align-items:center;gap:11px;padding:11px 10px;border-radius:11px;cursor:pointer}
+.picklib .pl-row:hover{background:var(--panel-2)}
+.picklib .pl-cap{width:30px;height:30px;flex:none}
+.picklib .pl-name{font-weight:500;font-size:14px}
+.picklib .pl-cat{font-family:var(--font-m);font-size:10px;color:var(--muted);margin-left:auto}
+
+/* ============ NAV ============ */
+.nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:50;
+  height:calc(var(--nav-h) + var(--safe-b));padding-bottom:var(--safe-b);
+  display:flex;max-width:560px;margin:0 auto;
+  background:linear-gradient(180deg,rgba(21,17,12,.86),rgba(15,12,8,.97));
+  backdrop-filter:blur(16px);border-top:1px solid var(--line);
+}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--faint);transition:color .18s;position:relative}
+.nav-item svg{width:22px;height:22px}
+.nav-item span{font-family:var(--font-m);font-size:9px;letter-spacing:.08em;text-transform:uppercase}
+.nav-item.on{color:var(--amber)}
+.nav-item.on::before{content:"";position:absolute;top:0;width:26px;height:2px;border-radius:2px;background:var(--amber);box-shadow:0 0 10px var(--amber)}
+.nav-item:active{transform:scale(.9)}
+
+/* ============ TOAST ============ */
+.toast-wrap{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + var(--safe-b) + 14px);z-index:90;display:flex;justify-content:center;pointer-events:none;padding:0 18px}
+.toast{
+  pointer-events:none;max-width:100%;
+  display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:13px;
+  background:linear-gradient(180deg,var(--raised),var(--panel-2));border:1px solid var(--line-2);
+  box-shadow:0 14px 30px -14px rgba(0,0,0,.9);
+  font-size:13.5px;font-weight:500;color:var(--ink);
+  opacity:0;transform:translateY(14px);transition:opacity .26s, transform .26s;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast svg{width:17px;height:17px;color:var(--sage-bright);flex:none}
+
+/* ============ DISCLAIMER ============ */
+.disclaimer{font-size:11.5px;line-height:1.6;color:var(--faint);text-align:center;padding:24px 10px 4px}
+.disclaimer b{color:var(--muted);font-weight:600}
+.first-run p{font-size:14px;line-height:1.65;color:var(--ink-dim);margin-bottom:14px}
+.first-run .fr-note{font-size:12.5px;color:var(--muted);line-height:1.6}
+
+/* ============ MOTION ============ */
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.screen{animation:rise .34s ease both}
+@keyframes glowpulse{0%,100%{box-shadow:0 0 0 0 rgba(220,162,79,.0)}50%{box-shadow:0 0 18px -2px rgba(220,162,79,.35)}}
+.gauge.active-anim svg circle.g-prog{transition:stroke-dashoffset .6s cubic-bezier(.4,0,.2,1)}
+.cap-fill{transition:opacity .3s, transform .3s}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+@media (max-width:400px){
+  .app-scroll{padding-left:14px;padding-right:14px}
+  .info-facts{grid-template-columns:1fr}
+  .gauge{width:172px;height:172px}
+}
+</style>
+</head>
+<body>
+<div class="app-scroll" id="app"><!-- rendered --></div>
+
+<nav class="nav" id="nav"></nav>
+
+<div class="toast-wrap"><div class="toast" id="toast"></div></div>
+<div class="modal-root" id="modalRoot"><div class="scrim" data-act="modal-close"></div><div class="sheet" id="sheet"></div></div>
+
+<script>
+"use strict";
+/* ================= SANA — daily apothecary ================= */
+
+/* ---------- constants ---------- */
+var TIMES = [
+  { k:'morning', label:'Morning', hint:'Start of the day', icon:'sun' },
+  { k:'noon',    label:'Midday',  hint:'Around lunch',     icon:'noon' },
+  { k:'evening', label:'Evening', hint:'With dinner',      icon:'dusk' },
+  { k:'night',   label:'Night',   hint:'Before bed',       icon:'moon' },
+  { k:'anytime', label:'Anytime', hint:'No fixed time',    icon:'clock' }
+];
+var TIME_ORDER = { morning:0, noon:1, evening:2, night:3, anytime:4 };
+
+var STACK_COLORS = [
+  { k:'amber', hex:'#DCA24F' }, { k:'sage', hex:'#86A585' },
+  { k:'rust',  hex:'#C77B54' }, { k:'slate',hex:'#7C93AE' },
+  { k:'plum',  hex:'#A67B9A' }, { k:'teal', hex:'#5FA39B' },
+  { k:'gold',  hex:'#C9A94A' }, { k:'clay', hex:'#B98A6B' }
+];
+var STACK_EMOJI = ['💊','💪','🧠','😴','🛡️','⚡','❤️','🌿','☀️','🦴','🩸','🧬'];
+
+var DISCLAIMER = "Sana is a personal tracker and general reference — not medical advice. Talk to a doctor or pharmacist before you start, stop, or combine supplements or medicines, especially when pregnant, nursing, on other medication, or managing a health condition.";
+
+/* ---------- reference library ----------
+   Each entry: key, name, aka, cat, form, summary, benefits[], dose, when, food, caution
+   Written as general education; dose ranges are typical adult figures, not prescriptions. */
+var LIBRARY = [
+  /* Foundational */
+  { key:'vitd3', name:'Vitamin D3', aka:'Cholecalciferol', cat:'Foundational', form:'softgel',
+    summary:'The “sunshine” vitamin your skin makes from daylight. Widely low in people who spend most of the day indoors or live far from the equator.',
+    benefits:['Supports bone strength & calcium use','Backs normal immune function','Linked to steadier mood'],
+    dose:'1,000–4,000 IU daily', when:'morning', food:'With a meal that has fat', caution:'Fat-soluble, so it builds up — test your levels for high doses. Works best paired with vitamin K2.' },
+  { key:'omega3', name:'Omega-3', aka:'Fish oil · EPA + DHA', cat:'Foundational', form:'softgel',
+    summary:'Marine fatty acids the body can’t make well on its own. A cornerstone for heart, brain and joint health.',
+    benefits:['Supports heart & triglyceride health','Feeds brain & eye tissue','Calms everyday inflammation'],
+    dose:'1–2 g combined EPA + DHA', when:'evening', food:'With food to aid absorption', caution:'Mild blood-thinning effect at high doses — mention it before surgery or if on anticoagulants.' },
+  { key:'magglycinate', name:'Magnesium Glycinate', aka:'Mag bisglycinate', cat:'Foundational', form:'capsule',
+    summary:'A gentle, well-absorbed form of a mineral involved in 300+ reactions — muscle, nerve and sleep among them.',
+    benefits:['Eases muscle tension & cramps','Supports calm & sleep quality','Aids energy metabolism'],
+    dose:'200–400 mg elemental', when:'night', food:'Anytime; evening suits its calming effect', caution:'Cheaper forms (oxide, citrate) can loosen stools; glycinate is the mildest.' },
+  { key:'b12', name:'Vitamin B12', aka:'Methylcobalamin', cat:'Foundational', form:'tablet',
+    summary:'Essential for nerves, DNA and red blood cells. Found mainly in animal foods, so vegans and older adults often run low.',
+    benefits:['Supports energy & red blood cells','Protects nerve health','Backs focus & mood'],
+    dose:'500–1,000 mcg daily', when:'morning', food:'Anytime', caution:'Water-soluble and very safe; excess is passed in urine.' },
+  { key:'zinc', name:'Zinc', aka:'', cat:'Foundational', form:'tablet',
+    summary:'A trace mineral central to immunity, skin, hormones and taste. Easily depleted by heavy training or illness.',
+    benefits:['Supports immune defence','Aids skin & wound healing','Backs testosterone & fertility'],
+    dose:'15–30 mg daily', when:'evening', food:'With food — bare stomach can cause nausea', caution:'Long-term high doses deplete copper; keep under ~40 mg/day unless advised.' },
+  { key:'vitc', name:'Vitamin C', aka:'Ascorbic acid', cat:'Foundational', form:'tablet',
+    summary:'A classic water-soluble antioxidant. Needed to build collagen and to recycle other antioxidants.',
+    benefits:['Antioxidant protection','Supports immune function','Helps collagen & iron uptake'],
+    dose:'250–1,000 mg daily', when:'anytime', food:'Anytime; splits well across the day', caution:'Very high doses can cause loose stools; ease back if so.' },
+  { key:'k2', name:'Vitamin K2', aka:'MK-7', cat:'Foundational', form:'softgel',
+    summary:'Directs calcium into bone and away from arteries. A natural teammate to vitamin D3.',
+    benefits:['Guides calcium to bones','Supports arterial health','Pairs with vitamin D'],
+    dose:'90–200 mcg daily', when:'morning', food:'With a fat-containing meal', caution:'Interferes with warfarin and similar blood thinners — check first.' },
+  { key:'iron', name:'Iron', aka:'Ferrous bisglycinate', cat:'Foundational', form:'capsule',
+    summary:'Carries oxygen in the blood. Only worth supplementing when you’re actually low — test first.',
+    benefits:['Restores healthy iron levels','Fights fatigue from deficiency','Supports oxygen transport'],
+    dose:'Only if deficient (test first)', when:'morning', food:'Empty stomach + vitamin C; avoid with coffee/tea', caution:'Overdose is genuinely dangerous, especially to children. Can constipate — gentle forms help.' },
+  { key:'multi', name:'Multivitamin', aka:'', cat:'Foundational', form:'tablet',
+    summary:'A broad, low-dose safety net across many vitamins and minerals. Useful insurance, not a fix for a poor diet.',
+    benefits:['Fills small dietary gaps','Convenient daily baseline','Broad micronutrient cover'],
+    dose:'As directed on label', when:'morning', food:'With breakfast', caution:'Quality varies widely; look for chelated minerals and sensible doses.' },
+  { key:'electro', name:'Electrolytes', aka:'Sodium · Potassium · Mag', cat:'Foundational', form:'powder',
+    summary:'The minerals lost in sweat. Restoring them keeps hydration, nerves and muscles working under load.',
+    benefits:['Sustains hydration','Reduces cramps','Supports endurance & recovery'],
+    dose:'Per serving around exertion', when:'anytime', food:'Around workouts or in heat', caution:'Watch total sodium if you have high blood pressure.' },
+
+  /* Cognitive */
+  { key:'ltheanine', name:'L-Theanine', aka:'', cat:'Cognitive', form:'capsule',
+    summary:'An amino acid from green tea that produces calm, alert focus. Famous for smoothing out caffeine’s edge.',
+    benefits:['Calm, relaxed focus','Takes the jitter off caffeine','Supports a settled mood'],
+    dose:'100–200 mg', when:'anytime', food:'Pairs 1:1 or 2:1 with caffeine', caution:'Very well tolerated; no known serious issues.' },
+  { key:'caffeine', name:'Caffeine', aka:'', cat:'Cognitive', form:'tablet',
+    summary:'The world’s favourite stimulant. Sharpens alertness and blunts fatigue by blocking adenosine.',
+    benefits:['Boosts alertness & focus','Improves physical output','Lifts mood short-term'],
+    dose:'50–200 mg per dose', when:'morning', food:'Avoid within ~8h of bed', caution:'Builds tolerance; disrupts sleep and can raise anxiety. Combine with L-theanine for smoother focus.' },
+  { key:'lionsmane', name:"Lion's Mane", aka:'Hericium erinaceus', cat:'Cognitive', form:'capsule',
+    summary:'A culinary mushroom studied for nerve growth factor. A gentle nootropic with a slow build.',
+    benefits:['May support memory & focus','Encourages nerve health','Non-stimulating clarity'],
+    dose:'500–1,000 mg daily', when:'morning', food:'Anytime', caution:'Evidence is early; effects are subtle and build over weeks.' },
+  { key:'bacopa', name:'Bacopa Monnieri', aka:'Brahmi', cat:'Cognitive', form:'capsule',
+    summary:'An Ayurvedic herb with real evidence for memory and learning — but its effects unfold over months, not days.',
+    benefits:['Improves memory formation','Supports learning','Calming over time'],
+    dose:'300 mg standardised extract', when:'morning', food:'With food — can upset an empty stomach', caution:'Give it 8–12 weeks. Mild GI upset or drowsiness in some.' },
+  { key:'rhodiola', name:'Rhodiola Rosea', aka:'Golden root', cat:'Cognitive', form:'capsule',
+    summary:'An adaptogen from cold climates, used to push back fatigue and steady the mind under stress.',
+    benefits:['Reduces mental fatigue','Builds stress resilience','Supports stamina'],
+    dose:'200–400 mg (3% rosavins)', when:'morning', food:'Empty stomach, early — can be activating', caution:'Too late in the day may disturb sleep in sensitive people.' },
+  { key:'alphagpc', name:'Alpha-GPC', aka:'Choline', cat:'Cognitive', form:'capsule',
+    summary:'A highly bioavailable choline source that raises acetylcholine — the “focus and muscle-firing” messenger.',
+    benefits:['Sharpens focus & recall','Supports power output','Feeds acetylcholine'],
+    dose:'300–600 mg', when:'morning', food:'Morning or pre-workout', caution:'Generally safe; very high doses may cause headache.' },
+  { key:'tyrosine', name:'L-Tyrosine', aka:'', cat:'Cognitive', form:'powder',
+    summary:'A dopamine building block that shines when you’re stressed or under-slept and mental drive dips.',
+    benefits:['Supports focus under stress','Backs dopamine & drive','Helps on low-sleep days'],
+    dose:'500–2,000 mg', when:'morning', food:'Empty stomach for best uptake', caution:'Check with a doctor if on thyroid or MAOI medication.' },
+
+  /* Performance */
+  { key:'creatine', name:'Creatine Monohydrate', aka:'', cat:'Performance', form:'powder',
+    summary:'The most researched sports supplement there is. Refuels the muscles’ fast-energy system — and helps the brain too.',
+    benefits:['Increases strength & power','Builds muscle over time','Supports cognition'],
+    dose:'3–5 g every day', when:'anytime', food:'Timing doesn’t matter — consistency does', caution:'Draw a little extra water. Early weight gain is water, not fat.' },
+  { key:'betaalanine', name:'Beta-Alanine', aka:'', cat:'Performance', form:'powder',
+    summary:'Buffers the acid that builds during hard sets, pushing back the burn in the 1–4 minute effort range.',
+    benefits:['Extends muscular endurance','Delays fatigue','Helps high-rep training'],
+    dose:'3–5 g daily (split doses)', when:'anytime', food:'Split to reduce tingling', caution:'Harmless skin tingling (paraesthesia) is normal; smaller doses reduce it.' },
+  { key:'citrulline', name:'L-Citrulline', aka:'Citrulline malate', cat:'Performance', form:'powder',
+    summary:'Raises nitric oxide for better blood flow — the classic “pump” ingredient with genuine endurance data.',
+    benefits:['Boosts blood flow & pumps','Supports endurance','May ease muscle soreness'],
+    dose:'6–8 g', when:'anytime', food:'~45 min pre-workout, empty stomach', caution:'Well tolerated; large doses may cause mild stomach upset.' },
+  { key:'protein', name:'Protein Powder', aka:'Whey · Casein · Plant', cat:'Performance', form:'powder',
+    summary:'A convenient way to hit daily protein targets for muscle repair, recovery and fullness.',
+    benefits:['Supports muscle repair','Keeps you full','Easy protein top-up'],
+    dose:'20–40 g per serving', when:'anytime', food:'Post-workout or any meal', caution:'Whey may not suit lactose-sensitive people — try isolate or plant blends.' },
+  { key:'taurine', name:'Taurine', aka:'', cat:'Performance', form:'capsule',
+    summary:'An amino acid concentrated in muscle and heart, with roles in hydration, endurance and antioxidant defence.',
+    benefits:['Supports endurance','Aids heart & hydration','Antioxidant action'],
+    dose:'1–2 g', when:'anytime', food:'Pre-workout or anytime', caution:'Very safe at typical doses.' },
+
+  /* Calm & Sleep */
+  { key:'melatonin', name:'Melatonin', aka:'', cat:'Calm & Sleep', form:'tablet',
+    summary:'Your body’s own “night has fallen” signal. Best for shifting sleep timing and jet lag — a cue, not a sedative.',
+    benefits:['Speeds sleep onset','Resets the body clock','Great for jet lag'],
+    dose:'0.5–3 mg', when:'night', food:'30–60 min before bed', caution:'Less is often more — high doses can leave you groggy. Start low.' },
+  { key:'glycine', name:'Glycine', aka:'', cat:'Calm & Sleep', form:'powder',
+    summary:'A simple amino acid that lowers core temperature slightly and improves how rested you feel come morning.',
+    benefits:['Improves sleep quality','Calming before bed','Sweet, easy to take'],
+    dose:'3 g', when:'night', food:'Before bed', caution:'Very safe; mildly sweet taste.' },
+  { key:'ashwagandha', name:'Ashwagandha', aka:'KSM-66 · Withania', cat:'Calm & Sleep', form:'capsule',
+    summary:'A leading adaptogen for stress. Consistently shown to lower perceived stress and cortisol, and to aid sleep.',
+    benefits:['Lowers stress & cortisol','Supports sleep','May aid strength & recovery'],
+    dose:'300–600 mg (standardised)', when:'evening', food:'With food; evening or split dosing', caution:'Avoid in pregnancy. Caution with thyroid or autoimmune conditions — check first.' },
+  { key:'chamomile', name:'Chamomile', aka:'Matricaria', cat:'Calm & Sleep', form:'capsule',
+    summary:'A time-honoured calming herb, most familiar as a bedtime tea, with mild relaxing and sleep-friendly effects.',
+    benefits:['Gentle relaxation','Eases into sleep','Soothes digestion'],
+    dose:'200–400 mg extract (or tea)', when:'night', food:'Before bed', caution:'Rare allergy in those sensitive to ragweed/daisies.' },
+
+  /* Longevity & Metabolic */
+  { key:'curcumin', name:'Curcumin', aka:'Turmeric extract', cat:'Longevity', form:'capsule',
+    summary:'The active pigment in turmeric and one of the most studied natural anti-inflammatories. Poorly absorbed unless formulated well.',
+    benefits:['Calms inflammation','Supports joint comfort','Antioxidant & mood support'],
+    dose:'500–1,000 mg (with piperine)', when:'evening', food:'With a fatty meal + black pepper', caution:'Mild blood-thinning; can stir up gallbladder issues. Look for a high-absorption form.' },
+  { key:'coq10', name:'CoQ10', aka:'Ubiquinol', cat:'Longevity', form:'softgel',
+    summary:'A spark plug for the mitochondria — the cell’s power plants. Levels fall with age and with statin use.',
+    benefits:['Fuels cellular energy','Supports heart health','Helpful alongside statins'],
+    dose:'100–200 mg', when:'morning', food:'With a fat-containing meal', caution:'Ubiquinol absorbs better than ubiquinone, especially over 40.' },
+  { key:'berberine', name:'Berberine', aka:'', cat:'Longevity', form:'capsule',
+    summary:'A plant alkaloid with striking effects on blood sugar and lipids — often called “nature’s metformin.”',
+    benefits:['Supports blood-sugar balance','Aids healthy lipids','Backs metabolic health'],
+    dose:'500 mg, 2–3× daily', when:'anytime', food:'With meals', caution:'Interacts with many medications and isn’t for pregnancy. Can cause GI upset — clear it with a doctor.' },
+  { key:'nac', name:'NAC', aka:'N-Acetylcysteine', cat:'Longevity', form:'capsule',
+    summary:'A precursor to glutathione, the body’s master antioxidant. Also thins mucus and supports the liver.',
+    benefits:['Raises glutathione','Supports liver & lungs','Antioxidant defence'],
+    dose:'600–1,200 mg', when:'anytime', food:'Empty stomach absorbs best', caution:'Generally safe; occasional GI upset.' },
+  { key:'ala', name:'Alpha-Lipoic Acid', aka:'ALA', cat:'Longevity', form:'capsule',
+    summary:'A versatile antioxidant that works in both water and fat, with a role in blood-sugar handling and nerve comfort.',
+    benefits:['Broad antioxidant action','Supports blood sugar','Backs nerve health'],
+    dose:'300–600 mg', when:'morning', food:'Empty stomach, before a meal', caution:'May lower blood sugar — monitor if diabetic.' },
+  { key:'resveratrol', name:'Resveratrol', aka:'', cat:'Longevity', form:'capsule',
+    summary:'A polyphenol from grape skins and red wine, studied for antioxidant and longevity-related pathways.',
+    benefits:['Antioxidant support','Studied for longevity pathways','Supports vascular health'],
+    dose:'150–500 mg', when:'morning', food:'With a fatty meal', caution:'Human evidence is still developing; mild blood-thinning at high doses.' },
+  { key:'collagen', name:'Collagen Peptides', aka:'', cat:'Longevity', form:'powder',
+    summary:'The structural protein of skin, tendon and joint. Supplemented peptides give the body building blocks to work with.',
+    benefits:['Supports skin elasticity','Backs joints & tendons','Easy protein source'],
+    dose:'10–15 g daily', when:'anytime', food:'Anytime; pairs well with vitamin C', caution:'Not a complete protein — count it as extra, not your main source.' },
+
+  /* Gut & Immunity */
+  { key:'probiotics', name:'Probiotics', aka:'Live cultures', cat:'Gut & Immunity', form:'capsule',
+    summary:'Beneficial bacteria that help populate a balanced gut — the front line for digestion and much of immunity.',
+    benefits:['Supports digestion','Backs gut & immune balance','Helpful after antibiotics'],
+    dose:'Per label (billions CFU)', when:'morning', food:'Often best on an empty stomach', caution:'Strains matter — match the strain to your goal. Keep some refrigerated as directed.' },
+  { key:'fiber', name:'Psyllium Husk', aka:'Soluble fibre', cat:'Gut & Immunity', form:'powder',
+    summary:'A soluble fibre that forms a gel in the gut — supporting regularity, fullness and healthy cholesterol.',
+    benefits:['Promotes regularity','Supports cholesterol','Feeds fullness'],
+    dose:'5–10 g with water', when:'anytime', food:'With a full glass of water', caution:'Always take with plenty of fluid; separate from medicines by ~1–2h.' },
+  { key:'quercetin', name:'Quercetin', aka:'', cat:'Gut & Immunity', form:'capsule',
+    summary:'A plant flavonoid with antioxidant and antihistamine-like properties, often paired with vitamin C.',
+    benefits:['Antioxidant support','May ease seasonal reactions','Pairs with vitamin C'],
+    dose:'250–500 mg', when:'anytime', food:'With food', caution:'Generally safe; may interact with some antibiotics.' },
+
+  /* Mood */
+  { key:'saffron', name:'Saffron', aka:'Crocus sativus', cat:'Mood', form:'capsule',
+    summary:'The prized spice, with a growing body of trials for low mood — sometimes compared to gentle first-line support.',
+    benefits:['Supports positive mood','May ease PMS','Antioxidant activity'],
+    dose:'28–30 mg standardised', when:'morning', food:'Anytime', caution:'Stick to supplement doses; very large amounts of raw saffron are unsafe.' },
+  { key:'fivehtp', name:'5-HTP', aka:'', cat:'Mood', form:'capsule',
+    summary:'A direct precursor to serotonin, used for mood and sleep. Powerful enough to warrant real caution.',
+    benefits:['Supports serotonin & mood','May aid sleep','Can curb appetite'],
+    dose:'100–200 mg', when:'night', food:'Away from protein meals', caution:'Do NOT combine with SSRIs, MAOIs or other serotonergic drugs — risk of serotonin syndrome. Check first.' },
+  { key:'inositol', name:'Inositol', aka:'Myo-inositol', cat:'Mood', form:'powder',
+    summary:'A sugar-like compound involved in cell signalling, studied for calm, sleep, and metabolic/PCOS support.',
+    benefits:['Supports calm & sleep','Backs metabolic health','Studied for PCOS'],
+    dose:'2–4 g', when:'night', food:'Anytime; mixes into water', caution:'Well tolerated; higher doses may cause mild GI upset.' }
+];
+var LIB_BY_KEY = {}; LIBRARY.forEach(function(e){ LIB_BY_KEY[e.key] = e; });
+var CATS = ['All','Foundational','Cognitive','Performance','Calm & Sleep','Longevity','Gut & Immunity','Mood'];
+
+/* ---------- helpers ---------- */
+function uid(){ return Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3); }
+function pad2(n){ return (n<10?'0':'') + n; }
+function ymd(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function parseYmd(s){ var p = s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function todayYmd(){ return ymd(new Date()); }
+function addDays(d, n){ var x = new Date(d); x.setDate(x.getDate()+n); return x; }
+function clampInt(v, lo, hi){ v = Math.round(v); return v<lo?lo:(v>hi?hi:v); }
+var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var DOW_MON = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var MON_SH = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var DOW_FULL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function fmtLong(d){ return DOW[d.getDay()] + ', ' + MON_SH[d.getMonth()] + ' ' + d.getDate(); }
+/* Headline for the date bar: Today / Yesterday / weekday name */
+function dayHeadline(dateStr){
+  if(dateStr === todayYmd()) return 'Today';
+  if(dateStr === ymd(addDays(new Date(),-1))) return 'Yesterday';
+  return DOW_FULL[parseYmd(dateStr).getDay()];
+}
+/* Sub-line: never repeats the weekday. Adds the year only when it isn't this one. */
+function fmtDateSub(d){
+  var s = MON_SH[d.getMonth()] + ' ' + d.getDate();
+  if(d.getFullYear() !== new Date().getFullYear()) s += ', ' + d.getFullYear();
+  return s;
+}
+/* Monday-based week start */
+function weekStart(d){ var x = new Date(d); var g = (x.getDay()+6)%7; x.setDate(x.getDate()-g); x.setHours(0,0,0,0); return x; }
+function escapeHtml(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function colorHex(k){ for(var i=0;i<STACK_COLORS.length;i++){ if(STACK_COLORS[i].k===k) return STACK_COLORS[i].hex; } return k && k.charAt(0)==='#' ? k : '#DCA24F'; }
+
+/* ---------- state / persistence ---------- */
+var LS_KEY = 'sana.v1';
+var state = null;
+var ui = { screen:'today', date: todayYmd(), editStackId:null, libCat:'All', libSearch:'',
+           histWeek:0, histMonth:0, seenIntro:false, focusStack:null };
+
+function seedState(){
+  var s1 = uid(), s2 = uid(), s3 = uid();
+  var mk = function(key, opt){ var e = LIB_BY_KEY[key]||{}; return Object.assign({ id:uid(), libKey:key, name:e.name||key, form:e.form||'capsule', dose:(e.dose||'').split(' ').slice(0,2).join(' '), unit:'', timing:[e.when||'anytime'], note:'' }, opt||{}); };
+  return {
+    v:1,
+    stacks:[
+      { id:s1, name:'Daily Foundation', emoji:'☀️', color:'amber', items:[
+        mk('vitd3',{dose:'2000 IU',timing:['morning']}),
+        mk('omega3',{dose:'2 g',timing:['evening']}),
+        mk('magglycinate',{dose:'300 mg',timing:['night']}),
+        mk('creatine',{dose:'5 g',timing:['morning']}),
+        mk('vitc',{dose:'500 mg',timing:['morning']})
+      ]},
+      { id:s2, name:'Mind', emoji:'🧠', color:'plum', items:[
+        mk('ltheanine',{dose:'200 mg',timing:['morning']}),
+        mk('caffeine',{dose:'100 mg',timing:['morning']}),
+        mk('lionsmane',{dose:'1 g',timing:['morning']}),
+        mk('bacopa',{dose:'300 mg',timing:['evening']})
+      ]},
+      { id:s3, name:'Sport', emoji:'💪', color:'rust', items:[
+        mk('creatine',{dose:'5 g',timing:['morning']}),
+        mk('betaalanine',{dose:'4 g',timing:['morning']}),
+        mk('citrulline',{dose:'8 g',timing:['noon']}),
+        mk('electro',{dose:'1 scoop',timing:['noon']}),
+        mk('protein',{dose:'30 g',timing:['evening']})
+      ]}
+    ],
+    schedule:{},               /* 'YYYY-MM-DD' -> [stackId, ...] */
+    defaultStackIds:[s1],      /* used on days with no explicit choice */
+    log:{},                    /* 'YYYY-MM-DD' -> { 'itemId@slot': true } */
+    custom:[],                 /* user-added library entries (same shape as LIBRARY) */
+    seenIntro:false
+  };
+}
+
+function migrate(raw){
+  if(!raw || typeof raw!=='object') return seedState();
+  var s = raw;
+  if(!Array.isArray(s.stacks)) s.stacks = [];
+  s.schedule = s.schedule || {};
+  s.log = s.log || {};
+  s.custom = Array.isArray(s.custom) ? s.custom : [];
+
+  /* v1 -> v2: a day held one stackId; it now holds a list. */
+  Object.keys(s.schedule).forEach(function(d){
+    var v = s.schedule[d];
+    if(typeof v === 'string') s.schedule[d] = [v];
+    else if(!Array.isArray(v)) delete s.schedule[d];
+  });
+  if(!Array.isArray(s.defaultStackIds)){
+    s.defaultStackIds = s.defaultStackId ? [s.defaultStackId] : [];
+  }
+  delete s.defaultStackId;
+  s.stacks.forEach(function(st){
+    st.id = st.id || uid();
+    st.name = st.name || 'Stack';
+    st.emoji = st.emoji || '💊';
+    st.color = st.color || 'amber';
+    st.items = Array.isArray(st.items) ? st.items : [];
+    st.items.forEach(function(it){
+      it.id = it.id || uid();
+      it.name = it.name || (it.libKey && LIB_BY_KEY[it.libKey] ? LIB_BY_KEY[it.libKey].name : 'Item');
+      it.form = it.form || (it.libKey && LIB_BY_KEY[it.libKey] ? LIB_BY_KEY[it.libKey].form : 'capsule');
+      it.dose = it.dose || '';
+      it.timing = Array.isArray(it.timing) && it.timing.length ? it.timing : ['anytime'];
+      it.note = it.note || '';
+    });
+  });
+  /* drop references to stacks that no longer exist */
+  var live = {}; s.stacks.forEach(function(st){ live[st.id] = true; });
+  Object.keys(s.schedule).forEach(function(d){
+    s.schedule[d] = s.schedule[d].filter(function(id){ return live[id]; });
+    if(!s.schedule[d].length) delete s.schedule[d];
+  });
+  s.defaultStackIds = s.defaultStackIds.filter(function(id){ return live[id]; });
+  if(!s.defaultStackIds.length && s.stacks[0]) s.defaultStackIds = [s.stacks[0].id];
+
+  s.v = 2;
+  return s;
+}
+
+var _saveT = null;
+function save(){
+  if(_saveT) clearTimeout(_saveT);
+  _saveT = setTimeout(function(){
+    try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+    catch(e){ /* storage may be unavailable; app still works in-session */ }
+  }, 180);
+}
+function load(){
+  var raw = null;
+  try{ var t = localStorage.getItem(LS_KEY); if(t) raw = JSON.parse(t); }catch(e){}
+  state = migrate(raw);
+  if(!raw) save();
+}
+
+/* ---------- derived ---------- */
+function stackById(id){ for(var i=0;i<state.stacks.length;i++){ if(state.stacks[i].id===id) return state.stacks[i]; } return null; }
+/* A day follows a LIST of stacks. Explicit choice wins; otherwise the usual set. */
+function activeStackIds(dateStr){
+  var ids = state.schedule[dateStr];
+  if(!Array.isArray(ids)) ids = state.defaultStackIds || [];
+  return ids.filter(function(id){ return !!stackById(id); });
+}
+function activeStacks(dateStr){
+  return activeStackIds(dateStr).map(stackById).filter(Boolean);
+}
+/* pairs = flattened (item, slot) units for a single stack */
+function pairsFor(stack){
+  var out = [];
+  if(!stack) return out;
+  stack.items.forEach(function(it){
+    (it.timing.length?it.timing:['anytime']).forEach(function(slot){
+      out.push({ item:it, slot:slot, key: it.id + '@' + slot });
+    });
+  });
+  return out;
+}
+
+/* ---- merged dose units ----
+   Two stacks may both call for creatine in the morning — but you take it once.
+   A unit merges every pair sharing the same compound + slot, and carries the
+   underlying pair keys so ticking it satisfies all of them at once. */
+function unitIdent(item, slot){
+  return (item.libKey || item.name.trim().toLowerCase()) + '@' + slot;
+}
+function unitsFor(stacks){
+  var map = {}, out = [];
+  (stacks||[]).forEach(function(st){
+    st.items.forEach(function(it){
+      (it.timing.length?it.timing:['anytime']).forEach(function(slot){
+        var ident = unitIdent(it, slot), u = map[ident];
+        if(!u){
+          u = map[ident] = { id:ident, slot:slot, item:it, name:it.name, form:it.form,
+                             doses:[], notes:[], keys:[], stacks:[] };
+          out.push(u);
+        }
+        if(u.keys.indexOf(it.id+'@'+slot) < 0) u.keys.push(it.id+'@'+slot);
+        if(u.stacks.indexOf(st) < 0) u.stacks.push(st);
+        if(it.dose && u.doses.indexOf(it.dose) < 0) u.doses.push(it.dose);
+        if(it.note && u.notes.indexOf(it.note) < 0) u.notes.push(it.note);
+      });
+    });
+  });
+  out.sort(function(a,b){ return TIME_ORDER[a.slot]-TIME_ORDER[b.slot]; });
+  return out;
+}
+function unitsForDate(dateStr){ return unitsFor(activeStacks(dateStr)); }
+function isUnitTaken(dateStr, unit){
+  var l = state.log[dateStr] || {};
+  return unit.keys.length > 0 && unit.keys.every(function(k){ return !!l[k]; });
+}
+function setUnit(dateStr, unit, on){
+  if(!state.log[dateStr]) state.log[dateStr] = {};
+  unit.keys.forEach(function(k){
+    if(on) state.log[dateStr][k] = true;
+    else delete state.log[dateStr][k];
+  });
+  if(!Object.keys(state.log[dateStr]).length) delete state.log[dateStr];
+  save();
+}
+function toggleUnit(dateStr, unit){ setUnit(dateStr, unit, !isUnitTaken(dateStr, unit)); }
+/* units belonging to one stack, on a given day */
+function unitsOfStack(dateStr, stackId){
+  return unitsForDate(dateStr).filter(function(u){
+    return u.stacks.some(function(s){ return s.id===stackId; });
+  });
+}
+function progressOf(dateStr, units){
+  var taken = units.filter(function(u){ return isUnitTaken(dateStr,u); }).length;
+  return { taken:taken, total:units.length, pct: units.length? taken/units.length : 0 };
+}
+function logForDate(dateStr){ return state.log[dateStr] || {}; }
+function isTaken(dateStr, pairKey){ var l = state.log[dateStr]; return !!(l && l[pairKey]); }
+/* completion for a date across every stack it follows: {taken,total,pct} */
+function completion(dateStr){ return progressOf(dateStr, unitsForDate(dateStr)); }
+function libEntry(item){
+  if(item.libKey && LIB_BY_KEY[item.libKey]) return LIB_BY_KEY[item.libKey];
+  for(var i=0;i<state.custom.length;i++){ if(state.custom[i].key===item.libKey) return state.custom[i]; }
+  return null;
+}
+function allLibrary(){ return LIBRARY.concat(state.custom); }
+/* Turn a library range like "1,000–4,000 IU daily" into a sensible prefill: "1000 IU".
+   Returns '' when the entry has no numeric dose (e.g. "Only if deficient"). */
+function suggestDose(doseStr){
+  if(!doseStr) return '';
+  var first = String(doseStr).split(/[–—]/)[0];
+  var m = first.match(/([\d][\d.,]*)\s*(mg|mcg|g|IU|billion|CFU|ml)?/i);
+  if(!m) return '';
+  var num = m[1].replace(/,/g,'');
+  var unit = m[2] || (doseStr.match(/\b(mg|mcg|g|IU|CFU|ml)\b/i) || [])[1] || '';
+  return unit ? num + ' ' + unit : num;
+}
+
+/* streaks & adherence over a trailing window */
+function dayComplete(dateStr){ var c = completion(dateStr); return c.total>0 && c.taken===c.total; }
+function currentStreak(){
+  var d = new Date(); var n = 0;
+  /* if today has a stack but nothing done yet, don't break the streak — start from yesterday */
+  var t = todayYmd();
+  if(!dayComplete(t)){ d = addDays(d,-1); }
+  for(var i=0;i<400;i++){
+    var ds = ymd(d);
+    if(dayComplete(ds)){ n++; d = addDays(d,-1); }
+    else break;
+  }
+  return n;
+}
+function bestStreak(){
+  /* scan all logged dates */
+  var dates = Object.keys(state.log).sort();
+  if(!dates.length) return 0;
+  var best = 0, run = 0, prev = null;
+  var start = parseYmd(dates[0]), end = new Date();
+  for(var d=new Date(start); d<=end; d=addDays(d,1)){
+    var ds = ymd(d);
+    if(dayComplete(ds)){ run++; if(run>best) best = run; }
+    else run = 0;
+  }
+  return best;
+}
+function adherence(days){
+  var sum = 0, count = 0;
+  var d = new Date();
+  for(var i=0;i<days;i++){
+    var ds = ymd(d);
+    var c = completion(ds);
+    if(c.total>0){ sum += c.pct; count++; }
+    d = addDays(d,-1);
+  }
+  return count? Math.round(sum/count*100) : 0;
+}
+
+/* ---------- icons ---------- */
+function ic(name){
+  var P = {
+    today:'<path d="M8 2v3M16 2v3M3.5 8.5h17M4 5.5h16a1 1 0 0 1 1 1V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1Z"/><path d="M8.5 13.5l2 2 4-4"/>',
+    stacks:'<path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="m3 13 9 5 9-5"/>',
+    history:'<path d="M3 3v18h18"/><rect x="6.5" y="11" width="3" height="7" rx="1"/><rect x="11.5" y="7" width="3" height="11" rx="1"/><rect x="16.5" y="13" width="3" height="5" rx="1"/>',
+    library:'<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H12v16H5.5A1.5 1.5 0 0 1 4 18.5v-13Z"/><path d="M12 4h6.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H12"/>',
+    settings:'<path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 7l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4.6h0A1.7 1.7 0 0 0 11 3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1Z"/>',
+    check:'<path d="M20 6 9 17l-5-5"/>',
+    chevL:'<path d="m15 18-6-6 6-6"/>', chevR:'<path d="m9 18 6-6-6-6"/>',
+    chevRt:'<path d="m9 6 6 6-6 6"/>',
+    x:'<path d="M18 6 6 18M6 6l12 12"/>',
+    plus:'<path d="M12 5v14M5 12h14"/>',
+    trash:'<path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1L5 6"/>',
+    search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
+    info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/>',
+    warn:'<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/>',
+    sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    noon:'<circle cx="12" cy="12" r="4"/><path d="M12 3v1M12 20v1M3 12h1M20 12h1M5.6 5.6l.7.7M17.7 17.7l.7.7M18.4 5.6l-.7.7M6.3 17.7l-.7.7"/>',
+    dusk:'<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 2v7M4.2 10.2l.8.8M18.8 10.2l-.8.8M2 18h20M5 21h14"/>',
+    moon:'<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    download:'<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
+    upload:'<path d="M12 21V9M7 14l5-5 5 5M5 3h14"/>',
+    edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5Z"/>',
+    star:'<path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9L12 3Z"/>'
+  };
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (P[name]||'') + '</svg>';
+}
+function timeIcon(slot){ var t = TIMES.find(function(x){return x.k===slot;}); return ic(t?t.icon:'clock'); }
+
+/* ---------- capsule / pill SVG ---------- */
+function capSVG(form, filled, hex){
+  hex = hex || '#DCA24F';
+  var stroke = filled ? hex : 'rgba(239,231,214,.42)';
+  var fillOp = filled ? 1 : 0;
+  var body;
+  if(form==='tablet'){
+    body =
+      '<circle cx="24" cy="24" r="16" fill="'+hex+'" fill-opacity="'+(filled?0.9:0)+'" stroke="'+stroke+'" stroke-width="2.4"/>'+
+      '<path d="M24 9v30" stroke="'+(filled?'rgba(20,16,10,.5)':stroke)+'" stroke-width="2" opacity="'+(filled?0.8:0.55)+'"/>';
+  } else if(form==='softgel'){
+    body =
+      '<ellipse cx="24" cy="24" rx="17" ry="13" fill="'+hex+'" fill-opacity="'+(filled?0.9:0)+'" stroke="'+stroke+'" stroke-width="2.4"/>'+
+      '<ellipse cx="19" cy="19.5" rx="5" ry="3" fill="#fff" opacity="'+(filled?0.35:0.14)+'"/>';
+  } else if(form==='powder'){
+    body =
+      '<path d="M13 30c0-5 5-9 11-9s11 4 11 9v3H13v-3Z" fill="'+hex+'" fill-opacity="'+(filled?0.85:0)+'" stroke="'+stroke+'" stroke-width="2.4"/>'+
+      '<path d="M17 20l14 0M19 15l10 0" stroke="'+stroke+'" stroke-width="2" stroke-linecap="round" opacity="'+(filled?0.85:0.5)+'"/>';
+  } else if(form==='drop'){
+    body =
+      '<path d="M24 9c5 7 9 11 9 16a9 9 0 1 1-18 0c0-5 4-9 9-16Z" fill="'+hex+'" fill-opacity="'+(filled?0.88:0)+'" stroke="'+stroke+'" stroke-width="2.4"/>';
+  } else { /* capsule */
+    body =
+      '<g transform="rotate(-38 24 24)">'+
+      '<rect x="12" y="12" width="24" height="24" rx="12" fill="none" stroke="'+stroke+'" stroke-width="2.4"/>'+
+      '<path class="cap-fill" d="M24.6 12H33a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3h-8.4V12Z" fill="'+hex+'" opacity="'+fillOp+'"/>'+
+      '<path d="M24 12v24" stroke="'+stroke+'" stroke-width="2.2"/>'+
+      '</g>';
+  }
+  return '<svg viewBox="0 0 48 48" fill="none" style="width:100%;height:100%">'+body+'</svg>';
+}
+
+/* ---------- dose gauge ---------- */
+function gaugeSVG(pct){
+  var R = 82, C = 2*Math.PI*R;
+  var off = C*(1-pct);
+  var ticks = '';
+  for(var i=0;i<60;i++){
+    var a = (i/60)*2*Math.PI;
+    var big = i%5===0;
+    var r1 = big?70:74, r2 = 78;
+    var x1 = 95+Math.cos(a)*r1, y1 = 95+Math.sin(a)*r1;
+    var x2 = 95+Math.cos(a)*r2, y2 = 95+Math.sin(a)*r2;
+    ticks += '<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="rgba(239,231,214,'+(big?0.22:0.1)+')" stroke-width="'+(big?1.6:1)+'"/>';
+  }
+  var col = pct>=1 ? 'var(--sage)' : 'var(--amber)';
+  var colB = pct>=1 ? 'var(--sage-bright)' : 'var(--amber-bright)';
+  return ''+
+  '<svg viewBox="0 0 190 190">'+
+    '<defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1">'+
+      '<stop offset="0" stop-color="'+colB+'"/><stop offset="1" stop-color="'+col+'"/>'+
+    '</linearGradient></defs>'+
+    ticks+
+    '<circle cx="95" cy="95" r="'+R+'" fill="none" stroke="rgba(239,231,214,.07)" stroke-width="9"/>'+
+    '<circle class="g-prog" cx="95" cy="95" r="'+R+'" fill="none" stroke="url(#gg)" stroke-width="9" stroke-linecap="round" '+
+      'stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" '+
+      'style="filter:drop-shadow(0 0 6px '+(pct>=1?'rgba(134,165,133,.5)':'rgba(220,162,79,.45)')+')"/>'+
+  '</svg>';
+}
+
+/* ================= RENDER ================= */
+var appEl, navEl, sheetEl, modalRoot, toastEl;
+
+function render(){
+  var html = '';
+  if(ui.screen==='today') html = viewToday();
+  else if(ui.screen==='stacks') html = viewStacks();
+  else if(ui.screen==='stackEdit') html = viewStackEdit();
+  else if(ui.screen==='history') html = viewHistory();
+  else if(ui.screen==='library') html = viewLibrary();
+  else if(ui.screen==='settings') html = viewSettings();
+  appEl.innerHTML = '<div class="screen">'+html+'</div>';
+  renderNav();
+  window.scrollTo(0,0);
+}
+
+function topbar(){
+  var mark = '<svg class="mk" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#1B1611"/>'+
+    '<g transform="rotate(-38 16 16)">'+
+    '<rect x="9" y="6.5" width="14" height="19" rx="7" fill="none" stroke="#DCA24F" stroke-width="2"/>'+
+    '<path d="M9.9 16.6h12.2v2.3a6.1 6.1 0 0 1-6.1 6.1 6.1 6.1 0 0 1-6.1-6.1V16.6Z" fill="#86A585"/>'+
+    '<path d="M16 6.5v19" stroke="#DCA24F" stroke-width="1.6"/></g></svg>';
+  return '<div class="topbar"><div class="wordmark">'+mark+'<span class="nm">Sana</span></div>'+
+    '<div class="topbar-act"><button class="icon-btn" data-act="go" data-screen="library" aria-label="Library">'+ic('search')+'</button>'+
+    '<button class="icon-btn" data-act="go" data-screen="settings" aria-label="Settings">'+ic('settings')+'</button></div></div>';
+}
+
+/* ---------- TODAY ---------- */
+function viewToday(){
+  var date = ui.date, d = parseYmd(date);
+  var stacks = activeStacks(date);
+  var c = completion(date);
+  var isToday = date===todayYmd();
+  var units = unitsForDate(date);
+
+  var h = topbar();
+
+  /* date nav */
+  h += '<div class="datebar">'+
+    '<button class="d-nav" data-act="day" data-delta="-1" aria-label="Previous day">'+ic('chevL')+'</button>'+
+    '<div class="d-cur"><div class="d-day">'+ dayHeadline(date) +'</div>'+
+      '<div class="d-sub mono">'+ fmtDateSub(d) +'</div>'+
+      (isToday?'':'<button class="d-today-tag" data-act="day" data-delta="today">Jump to today</button>')+
+    '</div>'+
+    '<button class="d-nav" data-act="day" data-delta="1" '+(isToday?'disabled':'')+' aria-label="Next day">'+ic('chevR')+'</button>'+
+  '</div>';
+
+  if(!stacks.length || !units.length){
+    h += '<div class="panel pad gauge-wrap">'+
+      '<div class="gauge"><div style="opacity:.45">'+gaugeSVG(0)+'</div>'+
+      '<div class="g-center"><div class="g-count mono">0</div><div class="g-label">nothing set</div></div></div>'+
+      '</div>';
+    h += '<div class="empty"><div class="e-cap">'+capSVG('capsule',false)+'</div>'+
+      '<h3>'+(stacks.length?'These stacks are empty':'This day has no stack')+'</h3>'+
+      '<p>'+(stacks.length?'Add some compounds to what you’re following.':'Choose one or more stacks to follow — you can run a foundation and a training stack together.')+'</p>'+
+      '<button class="btn btn-amber" data-act="pick-stack">Choose stacks</button></div>';
+    return h;
+  }
+
+  /* gauge — the whole day, across every stack it follows */
+  var pctTxt = Math.round(c.pct*100);
+  h += '<div class="panel pad gauge-wrap">'+
+    '<div class="gauge active-anim '+(c.pct>=1?'done':'')+'">'+ gaugeSVG(c.pct) +
+      '<div class="g-center"><div class="g-count mono"><b>'+c.taken+'</b><span class="g-of"> / '+c.total+'</span></div>'+
+      '<div class="g-label">doses taken</div>'+
+      (c.pct>=1?'<div class="g-pct">All done · well kept</div>':'<div class="g-pct" style="color:var(--muted)">'+pctTxt+'% complete</div>')+
+      '</div></div>'+
+  '</div>';
+
+  /* the stacks this day follows — progress, and take-all */
+  h += stacksToday(date, stacks);
+
+  /* focus filter narrows the list to one stack */
+  var focus = ui.focusStack && stacks.some(function(s){return s.id===ui.focusStack;}) ? ui.focusStack : null;
+  var shown = focus ? unitsOfStack(date, focus) : units;
+
+  var multi = stacks.length > 1;
+  var byslot = {};
+  shown.forEach(function(u){ (byslot[u.slot]=byslot[u.slot]||[]).push(u); });
+
+  TIMES.forEach(function(T){
+    var list = byslot[T.k]; if(!list) return;
+    var p = progressOf(date, list);
+    var allDone = p.taken===p.total;
+    h += '<div class="tgroup"><div class="tgroup-head"><span class="th-i">'+ic(T.icon)+'</span>'+
+      '<h3>'+T.label+'</h3>'+
+      '<span class="th-count mono">'+p.taken+'/'+p.total+'</span>'+
+      '<button class="th-all" data-act="take-group" data-slot="'+T.k+'" data-on="'+(allDone?'0':'1')+'">'+
+        (allDone?'Clear':'Take all')+'</button>'+
+    '</div>';
+    list.forEach(function(u){
+      var taken = isUnitTaken(date,u), hex = colorHex(u.stacks[0].color);
+      var e = libEntry(u.item);
+      var meta = [];
+      if(u.doses.length) meta.push('<span class="dm-dose">'+escapeHtml(u.doses.join(' / '))+'</span>');
+      if(e && e.aka) meta.push(escapeHtml(e.aka));
+      /* when several stacks are live, show which ones call for this */
+      var dots = '';
+      if(multi && !focus){
+        dots = '<span class="prov">' + u.stacks.map(function(s){
+          return '<i style="background:'+colorHex(s.color)+'" title="'+escapeHtml(s.name)+'"></i>';
+        }).join('') + (u.stacks.length>1?'<span class="prov-n">shared</span>':'') + '</span>';
+      }
+      h += '<div class="dose-card '+(taken?'taken':'')+'" data-act="toggle-unit" data-unit="'+escapeHtml(u.id)+'">'+
+        '<div class="dose-cap">'+capSVG(u.form, taken, hex)+'</div>'+
+        '<div class="dose-main"><div class="dose-name">'+escapeHtml(u.name)+
+          (e?'<span class="info-dot" data-act="info" data-lib="'+escapeHtml(e.key)+'" role="button" aria-label="About '+escapeHtml(u.name)+'">'+ic('info')+'</span>':'')+
+          dots+
+        '</div>'+
+        (meta.length?'<div class="dose-meta mono">'+meta.join('<span style="opacity:.4">·</span>')+'</div>':'')+
+        (e && e.food?'<div class="dose-take">'+escapeHtml(e.food)+'</div>':(u.notes.length?'<div class="dose-take">'+escapeHtml(u.notes.join(' · '))+'</div>':''))+
+        '</div>'+
+        '<div class="check">'+ic('check')+'</div>'+
+      '</div>';
+    });
+    h += '</div>';
+  });
+
+  h += '<div class="disclaimer">'+DISCLAIMER+'</div>';
+  return h;
+}
+
+/* the panel listing every stack the day follows */
+function stacksToday(date, stacks){
+  var multi = stacks.length > 1;
+  var focus = ui.focusStack && stacks.some(function(s){return s.id===ui.focusStack;}) ? ui.focusStack : null;
+  var h = '<div class="stoday">';
+  h += '<div class="stoday-head"><span class="eyebrow" style="flex:none">'+(multi?'Following '+stacks.length+' stacks':'Following')+'</span>'+
+       '<button class="stoday-change" data-act="pick-stack">Change</button></div>';
+  stacks.forEach(function(st){
+    var us = unitsOfStack(date, st.id);
+    var p = progressOf(date, us);
+    var done = p.total>0 && p.taken===p.total;
+    var hex = colorHex(st.color);
+    h += '<div class="scard '+(done?'done':'')+' '+(focus===st.id?'focused':'')+'" style="--c:'+hex+'">'+
+      '<button class="scard-main" data-act="focus-stack" data-id="'+st.id+'" '+
+        'aria-label="'+(focus===st.id?'Show all stacks':'Show only '+escapeHtml(st.name))+'">'+
+        '<span class="scard-emoji">'+st.emoji+'</span>'+
+        '<span class="scard-body">'+
+          '<span class="scard-name">'+escapeHtml(st.name)+
+            (focus===st.id?'<span class="scard-only">only</span>':'')+'</span>'+
+          '<span class="scard-bar"><i style="width:'+Math.round(p.pct*100)+'%"></i></span>'+
+        '</span>'+
+        '<span class="scard-count mono">'+p.taken+'/'+p.total+'</span>'+
+      '</button>'+
+      '<button class="scard-take '+(done?'on':'')+'" data-act="take-stack" data-id="'+st.id+'" data-on="'+(done?'0':'1')+'" '+
+        'aria-label="'+(done?'Clear ':'Take all in ')+escapeHtml(st.name)+'">'+ic('check')+'</button>'+
+    '</div>';
+  });
+  if(multi){
+    h += '<div class="stoday-hint">'+(focus?'Showing one stack — tap it again for all.':'Tap a stack to see only its doses. Shared compounds are listed once.')+'</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* ---------- STACKS ---------- */
+function viewStacks(){
+  var today = todayYmd(), activeIds = activeStackIds(today);
+  var h = topbar();
+  h += '<div class="screen-head"><h1>Your stacks</h1><p>Saved regimens you can switch between on any day.</p></div>';
+  h += '<button class="btn btn-amber btn-block" data-act="new-stack" style="margin-top:14px">'+ic('plus')+'New stack</button>';
+  h += '<div class="stack-list">';
+  if(!state.stacks.length){
+    h += '<div class="empty"><h3>No stacks yet</h3><p>Create your first regimen — a Sport stack, a Mind stack, a daily foundation.</p></div>';
+  }
+  state.stacks.forEach(function(st){
+    var pairs = pairsFor(st);
+    h += '<div class="panel stack-row" data-act="edit-stack" data-id="'+st.id+'" style="--dot:'+colorHex(st.color)+'">'+
+      '<div class="sr-emoji">'+st.emoji+'</div>'+
+      '<div class="sr-main"><div class="sr-name">'+escapeHtml(st.name)+
+        (activeIds.indexOf(st.id)>=0?'<span class="sr-active">Active today</span>':'')+'</div>'+
+        '<div class="sr-meta mono">'+st.items.length+' compound'+(st.items.length===1?'':'s')+' · '+pairs.length+' dose'+(pairs.length===1?'':'s')+'/day</div></div>'+
+      '<span class="sr-go">'+ic('chevRt')+'</span>'+
+    '</div>';
+  });
+  h += '</div>';
+  return h;
+}
+
+/* ---------- STACK EDITOR ---------- */
+function viewStackEdit(){
+  var st = stackById(ui.editStackId);
+  if(!st){ ui.screen='stacks'; return viewStacks(); }
+  var h = '<div class="topbar"><button class="icon-btn" data-act="go" data-screen="stacks" aria-label="Back">'+ic('chevL')+'</button>'+
+    '<div class="wordmark"><span class="nm" style="font-size:19px">Edit stack</span></div>'+
+    '<button class="icon-btn" data-act="del-stack" data-id="'+st.id+'" aria-label="Delete stack">'+ic('trash')+'</button></div>';
+
+  h += '<div class="editor-field"><label>Name</label>'+
+    '<input class="txt-input" data-field="stack-name" value="'+escapeHtml(st.name)+'" placeholder="e.g. Mind, Sport, Sleep" maxlength="40"></div>';
+
+  h += '<div class="editor-field"><label>Icon</label><div class="emoji-row">';
+  STACK_EMOJI.forEach(function(em){ h += '<button class="emoji-pick '+(st.emoji===em?'on':'')+'" data-act="stack-emoji" data-em="'+em+'">'+em+'</button>'; });
+  h += '</div></div>';
+
+  h += '<div class="editor-field"><label>Colour</label><div class="swatch-row">';
+  STACK_COLORS.forEach(function(c){ h += '<button class="swatch '+(st.color===c.k?'on':'')+'" data-act="stack-color" data-color="'+c.k+'" style="background:'+c.hex+'" aria-label="'+c.k+'"></button>'; });
+  h += '</div></div>';
+
+  h += '<div class="sec-title" style="margin-top:22px"><h2>Compounds</h2></div>';
+  if(!st.items.length){
+    h += '<div class="empty" style="padding:24px 10px"><p>No compounds yet. Add from your library or enter a custom item.</p></div>';
+  }
+  st.items.forEach(function(it){
+    var hex = colorHex(st.color);
+    var slots = it.timing.map(function(s){ var t=TIMES.find(function(x){return x.k===s;}); return t?t.label:s; }).join(' · ');
+    h += '<div class="item-row" data-act="edit-item" data-id="'+it.id+'">'+
+      '<div class="ir-cap">'+capSVG(it.form,true,hex)+'</div>'+
+      '<div class="ir-main"><div class="ir-name">'+escapeHtml(it.name)+'</div>'+
+        '<div class="ir-meta mono">'+(it.dose?escapeHtml(it.dose)+' · ':'')+escapeHtml(slots)+'</div></div>'+
+      '<button class="ir-del" data-act="del-item" data-id="'+it.id+'" aria-label="Remove">'+ic('trash')+'</button>'+
+    '</div>';
+  });
+  h += '<button class="btn btn-ghost btn-block" data-act="add-item" style="margin-top:6px">'+ic('plus')+'Add compound</button>';
+
+  /* follow today */
+  var isActiveToday = activeStackIds(todayYmd()).indexOf(st.id) >= 0;
+  h += '<div style="margin-top:22px">'+
+    (isActiveToday
+      ? '<button class="btn btn-block" data-act="drop-today" data-id="'+st.id+'" style="color:var(--sage-bright);border-color:rgba(134,165,133,.35)">'+ic('check')+'Following this today</button>'+
+        '<div style="font-size:11.5px;color:var(--faint);text-align:center;margin-top:8px">Tap to stop following it today</div>'
+      : '<button class="btn btn-amber btn-block" data-act="use-today" data-id="'+st.id+'">Add to today</button>'+
+        '<div style="font-size:11.5px;color:var(--faint);text-align:center;margin-top:8px">Runs alongside anything else you’re following</div>')+
+  '</div>';
+  return h;
+}
+
+/* ---------- HISTORY ---------- */
+function viewHistory(){
+  var h = topbar();
+  h += '<div class="screen-head"><h1>History</h1><p>How faithfully you’ve kept to your regimen.</p></div>';
+
+  /* stats */
+  var cur = currentStreak(), best = bestStreak(), adh = adherence(30);
+  h += '<div class="stat-strip">'+
+    '<div class="panel stat"><div class="s-val mono">'+cur+'</div><div class="s-lab">Day streak</div></div>'+
+    '<div class="panel stat"><div class="s-val mono">'+best+'</div><div class="s-lab">Best run</div></div>'+
+    '<div class="panel stat"><div class="s-val mono sage">'+adh+'<small>%</small></div><div class="s-lab">30-day rate</div></div>'+
+  '</div>';
+
+  /* week strip */
+  var ws = addDays(weekStart(new Date()), ui.histWeek*7);
+  var weLabel = MON_SH[ws.getMonth()]+' '+ws.getDate()+' – '+MON_SH[addDays(ws,6).getMonth()]+' '+addDays(ws,6).getDate();
+  h += '<div class="sec-title"><h2>Week</h2><div class="sec-nav">'+
+    '<button data-act="hist-week" data-delta="-1">'+ic('chevL')+'</button>'+
+    '<span class="sn-label mono">'+weLabel+'</span>'+
+    '<button data-act="hist-week" data-delta="1" '+(ui.histWeek>=0?'disabled':'')+'>'+ic('chevR')+'</button></div></div>';
+  h += '<div class="panel pad"><div class="week">';
+  for(var i=0;i<7;i++){
+    var d = addDays(ws,i), ds = ymd(d), c = completion(ds);
+    var isToday = ds===todayYmd(), future = d > new Date();
+    var hex = c.pct>=1?'var(--sage)':'var(--amber)';
+    h += '<div class="wday '+(isToday?'today':'')+'"><div class="wd-lab">'+DOW_MON[i]+'</div>'+
+      '<div class="wd-cell" '+(!future && c.total?'data-act="goto-day" data-date="'+ds+'"':'')+' style="cursor:'+(!future&&c.total?'pointer':'default')+'">'+
+        (c.total?'<div class="wd-dot" style="background:'+hex+';opacity:'+(0.25+c.pct*0.75)+'"></div>':'')+
+        '<div class="wd-num mono">'+d.getDate()+'</div>'+
+        '<div class="wd-mini mono">'+(future?'':(c.total?c.taken+'/'+c.total:'—'))+'</div>'+
+      '</div></div>';
+  }
+  h += '</div></div>';
+
+  /* month calendar */
+  var base = new Date(); base.setDate(1); base.setMonth(base.getMonth()+ui.histMonth);
+  var mLabel = MON[base.getMonth()]+' '+base.getFullYear();
+  h += '<div class="sec-title"><h2>Month</h2><div class="sec-nav">'+
+    '<button data-act="hist-month" data-delta="-1">'+ic('chevL')+'</button>'+
+    '<span class="sn-label mono">'+mLabel+'</span>'+
+    '<button data-act="hist-month" data-delta="1" '+(ui.histMonth>=0?'disabled':'')+'>'+ic('chevR')+'</button></div></div>';
+  h += '<div class="panel pad"><div class="cal">';
+  DOW_MON.forEach(function(w){ h += '<div class="cal-dow">'+w.charAt(0)+'</div>'; });
+  var firstDow = (new Date(base.getFullYear(),base.getMonth(),1).getDay()+6)%7;
+  for(var b=0;b<firstDow;b++) h += '<div class="cday empty"></div>';
+  var dim = new Date(base.getFullYear(),base.getMonth()+1,0).getDate();
+  for(var day=1;day<=dim;day++){
+    var dd = new Date(base.getFullYear(),base.getMonth(),day), dds = ymd(dd), cc = completion(dds);
+    var fut = dd > new Date(), isT = dds===todayYmd();
+    var bg = 'transparent';
+    if(cc.total){ var a = 0.12 + cc.pct*0.62; bg = cc.pct>=1 ? 'rgba(134,165,133,'+a+')' : 'rgba(220,162,79,'+a+')'; }
+    h += '<div class="cday '+(cc.total?'filled':'')+' '+(isT?'today-c':'')+'" style="background:'+bg+'" '+
+      (!fut&&cc.total?'data-act="goto-day" data-date="'+dds+'"':'')+'>'+day+'</div>';
+  }
+  h += '</div></div>';
+
+  /* all-time heatmap (26 weeks) */
+  h += '<div class="sec-title"><h2>Consistency</h2></div>';
+  h += '<div class="panel pad"><div class="heat-scroll"><div class="heat">';
+  var weeks = 26;
+  var start = addDays(weekStart(new Date()), -(weeks-1)*7);
+  for(var col=0; col<weeks; col++){
+    for(var row=0; row<7; row++){
+      var hd = addDays(start, col*7+row), hds = ymd(hd);
+      if(hd > new Date()){ h += '<i style="opacity:.25"></i>'; continue; }
+      var hc = completion(hds);
+      if(!hc.total){ h += '<i></i>'; continue; }
+      var op = 0.2 + hc.pct*0.8;
+      var cl = hc.pct>=1?'rgba(134,165,133,'+op+')':'rgba(220,162,79,'+op+')';
+      h += '<i style="background:'+cl+'" title="'+hds+'"></i>';
+    }
+  }
+  h += '</div></div><div class="heat-legend">Less <i style="background:var(--well)"></i><i style="background:rgba(220,162,79,.4)"></i><i style="background:rgba(220,162,79,.75)"></i><i style="background:var(--sage)"></i> More</div></div>';
+
+  /* per-compound consistency (last 30 days, active default stack) */
+  var cons = compoundConsistency(30);
+  if(cons.length){
+    h += '<div class="sec-title" style="margin-bottom:6px"><h2>By compound</h2></div>';
+    h += '<div class="panel pad consist">';
+    cons.forEach(function(r){
+      h += '<div class="cr"><div class="cr-name">'+escapeHtml(r.name)+'</div>'+
+        '<div class="cr-bar"><span style="width:'+r.pct+'%"></span></div>'+
+        '<div class="cr-pct mono">'+r.pct+'%</div></div>';
+    });
+    h += '</div>';
+  }
+  return h;
+}
+function compoundConsistency(days){
+  var map = {}; /* name -> {taken,total} */
+  var d = new Date();
+  for(var i=0;i<days;i++){
+    var ds = ymd(d);
+    unitsForDate(ds).forEach(function(u){
+      var m = map[u.name] || (map[u.name]={taken:0,total:0});
+      m.total++; if(isUnitTaken(ds,u)) m.taken++;
+    });
+    d = addDays(d,-1);
+  }
+  var arr = Object.keys(map).map(function(nm){ var m=map[nm]; return {name:nm, pct: m.total?Math.round(m.taken/m.total*100):0}; });
+  arr.sort(function(a,b){ return b.pct-a.pct; });
+  return arr.slice(0,8);
+}
+
+/* ---------- LIBRARY ---------- */
+function viewLibrary(){
+  var h = topbar();
+  h += '<div class="screen-head"><h1>Compound library</h1><p>What each supplement does — benefits, dosing and cautions.</p></div>';
+  h += '<div class="search-wrap">'+ic('search')+'<input type="text" data-field="lib-search" placeholder="Search curcumin, magnesium, sleep…" value="'+escapeHtml(ui.libSearch)+'"></div>';
+  h += '<div class="cat-scroll">';
+  CATS.forEach(function(c){ h += '<button class="cat-pill '+(ui.libCat===c?'on':'')+'" data-act="lib-cat" data-cat="'+escapeHtml(c)+'">'+c+'</button>'; });
+  h += '</div>';
+
+  var q = ui.libSearch.trim().toLowerCase();
+  var list = allLibrary().filter(function(e){
+    if(ui.libCat!=='All' && e.cat!==ui.libCat) return false;
+    if(q){ var hay = (e.name+' '+(e.aka||'')+' '+e.summary+' '+e.cat).toLowerCase(); if(hay.indexOf(q)<0) return false; }
+    return true;
+  });
+  list.sort(function(a,b){ return a.name.localeCompare(b.name); });
+
+  h += '<div class="lib-grid">';
+  if(!list.length){ h += '<div class="empty"><p>Nothing matches that. Try a broader term.</p></div>'; }
+  list.forEach(function(e){
+    h += '<div class="panel lib-card" data-act="info" data-lib="'+escapeHtml(e.key)+'">'+
+      '<div class="lc-cap">'+capSVG(e.form,true,'#DCA24F')+'</div>'+
+      '<div class="lc-main"><div class="lc-name">'+escapeHtml(e.name)+'</div>'+
+        '<div class="lc-sum">'+escapeHtml(e.summary)+'</div></div>'+
+      '<div class="lc-cat">'+escapeHtml(e.cat.split(' ')[0])+'</div>'+
+    '</div>';
+  });
+  h += '</div>';
+  h += '<div class="disclaimer">'+DISCLAIMER+'</div>';
+  return h;
+}
+
+/* ---------- SETTINGS ---------- */
+function viewSettings(){
+  var totalDoses = 0; Object.keys(state.log).forEach(function(d){ totalDoses += Object.keys(state.log[d]).length; });
+  var daysLogged = Object.keys(state.log).filter(function(d){return Object.keys(state.log[d]).length;}).length;
+  var h = topbar();
+  h += '<div class="screen-head"><h1>Settings</h1><p>Your data lives only in this browser.</p></div>';
+
+  h += '<div class="stat-strip">'+
+    '<div class="panel stat"><div class="s-val mono">'+state.stacks.length+'</div><div class="s-lab">Stacks</div></div>'+
+    '<div class="panel stat"><div class="s-val mono">'+daysLogged+'</div><div class="s-lab">Days logged</div></div>'+
+    '<div class="panel stat"><div class="s-val mono">'+totalDoses+'</div><div class="s-lab">Doses taken</div></div>'+
+  '</div>';
+
+  h += '<div class="sec-title"><h2>Your data</h2></div>';
+  h += '<div class="panel pad" style="display:flex;flex-direction:column;gap:10px">'+
+    '<button class="btn btn-block" data-act="export-json">'+ic('download')+'Export backup (JSON)</button>'+
+    '<button class="btn btn-block" data-act="export-csv">'+ic('download')+'Export log (CSV)</button>'+
+    '<button class="btn btn-block" data-act="import-json">'+ic('upload')+'Import backup</button>'+
+    '<button class="btn btn-block btn-danger" data-act="erase">'+ic('trash')+'Erase everything</button>'+
+  '</div>';
+
+  h += '<div class="sec-title"><h2>About Sana</h2></div>';
+  h += '<div class="panel pad" style="font-size:13.5px;line-height:1.7;color:var(--ink-dim)">'+
+    '<p style="margin-bottom:12px"><em style="font-family:var(--font-d);color:var(--ink)">Mens sana in corpore sano</em> — a sound mind in a sound body. Sana is an offline daily tracker for supplements and medicine: build stacks, check off your regimen, and learn what each compound does.</p>'+
+    '<p style="color:var(--muted);font-size:12.5px">One file, no accounts, no server. Everything is stored locally with <span class="mono">localStorage</span>. Export a backup now and then — clearing site data wipes your history.</p>'+
+  '</div>';
+
+  h += '<div class="disclaimer" style="padding-top:20px"><b>Important.</b> '+DISCLAIMER+'</div>';
+  return h;
+}
+
+/* ---------- NAV ---------- */
+function renderNav(){
+  var items = [
+    {s:'today',   i:'today',   l:'Today'},
+    {s:'stacks',  i:'stacks',  l:'Stacks'},
+    {s:'history', i:'history', l:'History'},
+    {s:'library', i:'library', l:'Library'},
+    {s:'settings',i:'settings',l:'Settings'}
+  ];
+  var cur = ui.screen==='stackEdit' ? 'stacks' : ui.screen;
+  navEl.innerHTML = items.map(function(it){
+    return '<button class="nav-item '+(cur===it.s?'on':'')+'" data-act="go" data-screen="'+it.s+'">'+ic(it.i)+'<span>'+it.l+'</span></button>';
+  }).join('');
+}
+
+/* ================= MODALS ================= */
+var modalOpen = false;
+function openSheet(html){
+  sheetEl.innerHTML = '<div class="grab"></div>' + html;
+  modalRoot.classList.add('open');
+  modalOpen = true;
+  sheetEl.scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+}
+function closeSheet(){
+  modalRoot.classList.remove('open');
+  modalOpen = false;
+  document.body.style.overflow = '';
+  setTimeout(function(){ if(!modalOpen) sheetEl.innerHTML=''; }, 320);
+}
+function sheetHead(title, sub){
+  return '<div class="sheet-head"><div><h2>'+escapeHtml(title)+'</h2>'+
+    (sub?'<p style="color:var(--muted);font-size:13px;margin-top:4px">'+escapeHtml(sub)+'</p>':'')+'</div>'+
+    '<button class="sh-close" data-act="modal-close" aria-label="Close">'+ic('x')+'</button></div>';
+}
+
+/* ---------- compound info ---------- */
+function modalInfo(key){
+  var e = LIB_BY_KEY[key];
+  if(!e){ for(var i=0;i<state.custom.length;i++){ if(state.custom[i].key===key) e = state.custom[i]; } }
+  if(!e) return;
+  var T = TIMES.find(function(x){return x.k===e.when;});
+  var h = sheetHead(e.name, e.aka || '');
+  h += '<div class="info-cat"><span class="ic-cap">'+capSVG(e.form,true,'#DCA24F')+'</span>'+escapeHtml(e.cat)+'</div>';
+  h += '<div class="info-sum">'+escapeHtml(e.summary)+'</div>';
+  if(e.benefits && e.benefits.length){
+    h += '<div class="info-block"><div class="ib-lab">What it’s taken for</div><ul class="info-benefits">';
+    e.benefits.forEach(function(b){ h += '<li>'+ic('check')+'<span>'+escapeHtml(b)+'</span></li>'; });
+    h += '</ul></div>';
+  }
+  h += '<div class="info-block"><div class="ib-lab">Typical use</div><div class="info-facts">'+
+    '<div class="info-fact"><div class="if-lab">Common dose</div><div class="if-val">'+escapeHtml(e.dose||'—')+'</div></div>'+
+    '<div class="info-fact"><div class="if-lab">Usual timing</div><div class="if-val">'+escapeHtml(T?T.label:'Anytime')+'</div></div>'+
+    (e.food?'<div class="info-fact wide"><div class="if-lab">How to take it</div><div class="if-val" style="font-family:var(--font-b)">'+escapeHtml(e.food)+'</div></div>':'')+
+  '</div></div>';
+  if(e.caution){
+    h += '<div class="info-block"><div class="ib-lab">Worth knowing</div>'+
+      '<div class="info-caution">'+ic('warn')+'<span>'+escapeHtml(e.caution)+'</span></div></div>';
+  }
+  h += '<div class="disclaimer" style="text-align:left;padding:6px 0 2px">General information, not medical advice. Doses shown are common adult ranges from public sources — your own needs may differ. Check with a doctor or pharmacist.</div>';
+  h += '<button class="btn btn-block" data-act="modal-close" style="margin-top:6px">Close</button>';
+  openSheet(h);
+}
+
+/* ---------- stack picker (for a date) ---------- */
+function modalPickStack(){
+  var date = ui.date, cur = activeStackIds(date);
+  var isToday = date===todayYmd();
+  var h = sheetHead('Which stacks today?', (isToday ? 'For today' : 'For ' + fmtLong(parseYmd(date))) + ' — pick as many as you like');
+  if(!state.stacks.length){
+    h += '<div class="empty" style="padding:20px 8px"><p>No stacks yet. Build one first.</p></div>';
+  }
+  state.stacks.forEach(function(st){
+    var on = cur.indexOf(st.id)>=0;
+    h += '<button class="pick-row '+(on?'on':'')+'" data-act="toggle-stack" data-id="'+st.id+'">'+
+      '<span class="pr-emoji" style="box-shadow:inset 0 0 0 1.5px '+colorHex(st.color)+'">'+st.emoji+'</span>'+
+      '<span class="pr-name">'+escapeHtml(st.name)+'<span class="pr-meta mono" style="display:block;font-weight:400">'+st.items.length+' compounds · '+pairsFor(st).length+' doses</span></span>'+
+      '<span class="pr-box '+(on?'on':'')+'">'+ic('check')+'</span>'+
+    '</button>';
+  });
+
+  /* live preview of what the combination actually adds up to */
+  var units = unitsFor(cur.map(stackById).filter(Boolean));
+  var rawPairs = cur.map(stackById).filter(Boolean).reduce(function(n,s){ return n + pairsFor(s).length; }, 0);
+  var shared = rawPairs - units.length;
+  if(cur.length){
+    h += '<div class="pick-sum">'+
+      '<div class="ps-n mono">'+units.length+'</div>'+
+      '<div class="ps-t">dose'+(units.length===1?'':'s')+' a day across '+cur.length+' stack'+(cur.length===1?'':'s')+
+      (shared>0?'<span class="ps-sh">'+shared+' shared '+(shared===1?'dose is':'doses are')+' merged — you take them once</span>':'')+
+      '</div></div>';
+  } else {
+    h += '<div class="pick-sum"><div class="ps-t" style="color:var(--muted)">Nothing selected — this day will be empty.</div></div>';
+  }
+
+  h += '<button class="btn btn-ghost btn-block" data-act="new-stack" style="margin-top:12px">'+ic('plus')+'New stack</button>';
+  h += '<div style="margin-top:14px"><label style="display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--muted);line-height:1.5">'+
+    '<input type="checkbox" data-act="set-default" '+(sameIds(cur, state.defaultStackIds)?'checked':'')+' style="width:18px;height:18px;accent-color:var(--amber);flex:none;margin-top:1px">'+
+    '<span>Make this my usual set — used on days you haven’t chosen</span></label></div>';
+  h += '<button class="btn btn-amber btn-block" data-act="modal-close" style="margin-top:16px">Done</button>';
+  openSheet(h);
+}
+function sameIds(a,b){
+  a = a||[]; b = b||[];
+  if(a.length!==b.length) return false;
+  return a.every(function(x){ return b.indexOf(x)>=0; });
+}
+
+/* ---------- item editor ---------- */
+var itemDraft = null;
+function modalItem(itemId){
+  var st = stackById(ui.editStackId); if(!st) return;
+  var existing = itemId ? st.items.find(function(x){return x.id===itemId;}) : null;
+  itemDraft = existing
+    ? JSON.parse(JSON.stringify(existing))
+    : { id:uid(), libKey:'', name:'', form:'capsule', dose:'', timing:['morning'], note:'' };
+  renderItemSheet(!!existing);
+}
+function renderItemSheet(isEdit){
+  var d = itemDraft;
+  var h = sheetHead(isEdit?'Edit compound':'Add compound', isEdit?'':'Search your library, or type any name');
+
+  if(!isEdit && !d.libKey && !d.name){
+    /* search-first step */
+    h += '<div class="search-wrap" style="margin-top:0">'+ic('search')+
+      '<input type="text" data-field="item-search" placeholder="Curcumin, magnesium, ibuprofen…" autocomplete="off"></div>';
+    h += '<div class="picklib" id="picklib">'+picklibRows('')+'</div>';
+    h += '<button class="btn btn-ghost btn-block" data-act="item-custom" style="margin-top:12px">'+ic('plus')+'Add something else</button>';
+    openSheet(h);
+    var si = sheetEl.querySelector('[data-field="item-search"]');
+    if(si){ si.addEventListener('input', function(){ var pl = document.getElementById('picklib'); if(pl) pl.innerHTML = picklibRows(si.value); }); setTimeout(function(){ si.focus(); },80); }
+    return;
+  }
+
+  var e = d.libKey ? (LIB_BY_KEY[d.libKey] || state.custom.find(function(x){return x.key===d.libKey;})) : null;
+  if(e){
+    h += '<div class="panel pad" style="display:flex;gap:13px;align-items:center;margin-bottom:18px">'+
+      '<div style="width:38px;height:38px;flex:none">'+capSVG(e.form,true,'#DCA24F')+'</div>'+
+      '<div style="flex:1;min-width:0"><div style="font-family:var(--font-d);font-size:16px">'+escapeHtml(e.name)+'</div>'+
+      '<div style="font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escapeHtml(e.summary)+'</div></div>'+
+      '<button class="btn btn-sm" data-act="info" data-lib="'+escapeHtml(e.key)+'">Read</button></div>';
+  } else {
+    h += '<div class="editor-field"><label>Name</label>'+
+      '<input class="txt-input" data-field="item-name" value="'+escapeHtml(d.name)+'" placeholder="e.g. Ibuprofen" maxlength="48"></div>';
+    h += '<div class="editor-field"><label>Form</label><div class="chips">';
+    [['capsule','Capsule'],['tablet','Tablet'],['softgel','Softgel'],['powder','Powder'],['drop','Liquid']].forEach(function(f){
+      h += '<button class="chip '+(d.form===f[0]?'on':'')+'" data-act="item-form" data-form="'+f[0]+'">'+f[1]+'</button>';
+    });
+    h += '</div></div>';
+  }
+
+  h += '<div class="editor-field"><label>Dose</label>'+
+    '<input class="txt-input mono" data-field="item-dose" value="'+escapeHtml(d.dose)+'" placeholder="'+(e&&e.dose?escapeHtml(e.dose):'e.g. 500 mg')+'" maxlength="24"></div>';
+
+  h += '<div class="editor-field"><label>When</label><div class="chips">';
+  TIMES.forEach(function(T){
+    h += '<button class="chip '+(d.timing.indexOf(T.k)>=0?'on':'')+'" data-act="item-time" data-time="'+T.k+'">'+ic(T.icon)+T.label+'</button>';
+  });
+  h += '</div><div style="font-size:11.5px;color:var(--faint);margin-top:8px">Pick more than one for split dosing — each becomes its own checkbox.</div></div>';
+
+  h += '<div class="editor-field"><label>Note <span style="text-transform:none;letter-spacing:0;color:var(--faint)">(optional)</span></label>'+
+    '<input class="txt-input" data-field="item-note" value="'+escapeHtml(d.note)+'" placeholder="e.g. with fatty meal" maxlength="60"></div>';
+
+  h += '<button class="btn btn-amber btn-block" data-act="item-save" style="margin-top:4px">'+(isEdit?'Save changes':'Add to stack')+'</button>';
+  if(isEdit) h += '<button class="btn btn-ghost btn-block" data-act="modal-close" style="margin-top:10px">Cancel</button>';
+  openSheet(h);
+  bindItemInputs();
+}
+function bindItemInputs(){
+  var map = { 'item-name':'name', 'item-dose':'dose', 'item-note':'note' };
+  Object.keys(map).forEach(function(f){
+    var el = sheetEl.querySelector('[data-field="'+f+'"]');
+    if(el) el.addEventListener('input', function(){ itemDraft[map[f]] = el.value; });
+  });
+}
+function picklibRows(q){
+  q = (q||'').trim().toLowerCase();
+  var list = allLibrary().filter(function(e){
+    if(!q) return true;
+    return (e.name+' '+(e.aka||'')+' '+e.cat+' '+e.summary).toLowerCase().indexOf(q)>=0;
+  });
+  list.sort(function(a,b){ return a.name.localeCompare(b.name); });
+  list = list.slice(0, 40);
+  if(!list.length) return '<div style="padding:22px 6px;text-align:center;color:var(--muted);font-size:13px">No match — add it as a custom compound below.</div>';
+  return list.map(function(e){
+    return '<div class="pl-row" data-act="item-pick" data-lib="'+escapeHtml(e.key)+'">'+
+      '<span class="pl-cap">'+capSVG(e.form,true,'#DCA24F')+'</span>'+
+      '<span class="pl-name">'+escapeHtml(e.name)+'</span>'+
+      '<span class="pl-cat mono">'+escapeHtml(e.cat)+'</span></div>';
+  }).join('');
+}
+
+/* ---------- confirm ---------- */
+function modalConfirm(title, body, label, act){
+  var h = sheetHead(title);
+  h += '<p style="font-size:14px;line-height:1.65;color:var(--ink-dim);margin-bottom:20px">'+escapeHtml(body)+'</p>';
+  h += '<button class="btn btn-danger btn-block" data-act="'+act+'">'+escapeHtml(label)+'</button>';
+  h += '<button class="btn btn-ghost btn-block" data-act="modal-close" style="margin-top:10px">Keep it</button>';
+  openSheet(h);
+}
+/* ---------- first run ---------- */
+function modalIntro(){
+  var h = '<div class="grab"></div>';
+  h = sheetHead('Welcome to Sana');
+  h += '<div class="first-run">'+
+    '<p>Sana keeps your daily supplements and medicine in one place: build <b style="color:var(--ink)">stacks</b>, check off each dose, and see how consistently you keep to them.</p>'+
+    '<p>Three stacks are set up to start — a daily foundation, a mind stack and a sport stack. Follow one, or several at once: anything they share is listed only once.</p>'+
+    '<p>Tap the <span style="color:var(--amber)">ⓘ</span> beside any compound to read what it does, or <b style="color:var(--ink)">Take all</b> to tick off a whole stack at once.</p>'+
+    '<div class="fr-note" style="margin-top:16px">'+DISCLAIMER+'</div>'+
+  '</div>';
+  h += '<button class="btn btn-amber btn-block" data-act="intro-done" style="margin-top:18px">Start tracking</button>';
+  openSheet(h);
+}
+
+/* ================= TOAST ================= */
+var toastT = null;
+function toast(msg, icon){
+  toastEl.innerHTML = ic(icon||'check') + '<span>' + escapeHtml(msg) + '</span>';
+  toastEl.classList.add('show');
+  if(toastT) clearTimeout(toastT);
+  toastT = setTimeout(function(){ toastEl.classList.remove('show'); }, 2100);
+}
+
+/* ================= IMPORT / EXPORT ================= */
+function download(name, text, type){
+  var blob = new Blob([text], {type:type||'application/json'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 400);
+}
+function exportJson(){
+  download('sana-backup-'+todayYmd()+'.json', JSON.stringify(state,null,2));
+  toast('Backup downloaded');
+}
+function exportCsv(){
+  var rows = [['date','stacks','compound','dose','slot','taken']];
+  Object.keys(state.log).sort().forEach(function(ds){
+    unitsForDate(ds).forEach(function(u){
+      rows.push([ds,
+                 u.stacks.map(function(s){ return s.name; }).join(' + '),
+                 u.name, u.doses.join(' / '), u.slot,
+                 isUnitTaken(ds,u)?'yes':'no']);
+    });
+  });
+  var csv = rows.map(function(r){ return r.map(function(c){ return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
+  download('sana-log-'+todayYmd()+'.csv', csv, 'text/csv');
+  toast('Log downloaded');
+}
+function importJson(){
+  var inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = 'application/json,.json';
+  inp.addEventListener('change', function(){
+    var f = inp.files && inp.files[0]; if(!f) return;
+    var fr = new FileReader();
+    fr.onload = function(){
+      try{
+        var raw = JSON.parse(fr.result);
+        state = migrate(raw);
+        save(); closeSheet(); render();
+        toast('Backup restored');
+      }catch(err){ toast('That file isn’t a Sana backup', 'warn'); }
+    };
+    fr.readAsText(f);
+  });
+  inp.click();
+}
+
+/* ================= EVENTS ================= */
+var ACTIONS = {
+  'go': function(el){ ui.screen = el.dataset.screen; closeSheet(); render(); },
+  'modal-close': function(){ closeSheet(); },
+  'day': function(el){
+    if(el.dataset.delta==='today'){ ui.date = todayYmd(); }
+    else {
+      var d = addDays(parseYmd(ui.date), parseInt(el.dataset.delta,10));
+      if(d > new Date() && ymd(d)!==todayYmd()) return;
+      ui.date = ymd(d);
+    }
+    ui.focusStack = null;   /* a different day may follow different stacks */
+    render();
+  },
+  'goto-day': function(el){ ui.date = el.dataset.date; ui.focusStack = null; ui.screen='today'; render(); },
+  'toggle-unit': function(el){
+    var u = unitsForDate(ui.date).filter(function(x){ return x.id===el.dataset.unit; })[0];
+    if(!u) return;
+    var wasDone = completion(ui.date).pct >= 1;
+    toggleUnit(ui.date, u);
+    render();
+    var c = completion(ui.date);
+    if(!wasDone && c.total && c.taken===c.total) toast('Everything taken for the day', 'star');
+  },
+  'take-group': function(el){
+    var on = el.dataset.on==='1', slot = el.dataset.slot;
+    var focus = ui.focusStack;
+    var list = (focus ? unitsOfStack(ui.date, focus) : unitsForDate(ui.date))
+                 .filter(function(u){ return u.slot===slot; });
+    var wasDone = completion(ui.date).pct >= 1;
+    list.forEach(function(u){ setUnit(ui.date, u, on); });
+    render();
+    var T = TIMES.filter(function(x){return x.k===slot;})[0];
+    var c = completion(ui.date);
+    if(!wasDone && c.total && c.taken===c.total) toast('Everything taken for the day', 'star');
+    else toast(on ? (T?T.label:'Group')+' taken' : (T?T.label:'Group')+' cleared');
+  },
+  'take-stack': function(el){
+    var st = stackById(el.dataset.id); if(!st) return;
+    var on = el.dataset.on==='1';
+    var wasDone = completion(ui.date).pct >= 1;
+    unitsOfStack(ui.date, st.id).forEach(function(u){ setUnit(ui.date, u, on); });
+    render();
+    var c = completion(ui.date);
+    if(!wasDone && c.total && c.taken===c.total) toast('Everything taken for the day', 'star');
+    else toast(on ? st.name + ' — all taken' : st.name + ' cleared');
+  },
+  'focus-stack': function(el){
+    ui.focusStack = (ui.focusStack===el.dataset.id) ? null : el.dataset.id;
+    render();
+  },
+  'info': function(el){ modalInfo(el.dataset.lib); },
+  'pick-stack': function(){ modalPickStack(); },
+  'toggle-stack': function(el){
+    var id = el.dataset.id;
+    var cur = activeStackIds(ui.date).slice();
+    var i = cur.indexOf(id);
+    if(i>=0) cur.splice(i,1); else cur.push(id);
+    /* keep the day's list in the same order the stacks are listed */
+    var order = state.stacks.map(function(s){ return s.id; });
+    cur.sort(function(a,b){ return order.indexOf(a)-order.indexOf(b); });
+    state.schedule[ui.date] = cur;
+    if(ui.focusStack && cur.indexOf(ui.focusStack)<0) ui.focusStack = null;
+    save();
+    modalPickStack();   /* stay open so several can be picked */
+    render();
+  },
+  'set-default': function(el){
+    if(el.checked){
+      state.defaultStackIds = activeStackIds(ui.date).slice();
+      toast(state.defaultStackIds.length>1 ? 'Set as your usual set' : 'Set as your usual stack');
+    }
+    save();
+  },
+  'new-stack': function(){
+    var st = { id:uid(), name:'New stack', emoji:'💊', color:STACK_COLORS[state.stacks.length % STACK_COLORS.length].k, items:[] };
+    state.stacks.push(st); save();
+    ui.editStackId = st.id; ui.screen = 'stackEdit';
+    closeSheet(); render();
+  },
+  'edit-stack': function(el){ ui.editStackId = el.dataset.id; ui.screen='stackEdit'; render(); },
+  'del-stack': function(el){
+    var st = stackById(el.dataset.id); if(!st) return;
+    modalConfirm('Delete “'+st.name+'”?', 'The stack and its compounds are removed. Days you already logged keep their check marks, but the detail behind them is gone.', 'Delete stack', 'del-stack-yes');
+  },
+  'del-stack-yes': function(){
+    var id = ui.editStackId;
+    state.stacks = state.stacks.filter(function(s){ return s.id!==id; });
+    Object.keys(state.schedule).forEach(function(d){
+      state.schedule[d] = state.schedule[d].filter(function(x){ return x!==id; });
+      if(!state.schedule[d].length) delete state.schedule[d];
+    });
+    state.defaultStackIds = state.defaultStackIds.filter(function(x){ return x!==id; });
+    if(!state.defaultStackIds.length && state.stacks[0]) state.defaultStackIds = [state.stacks[0].id];
+    if(ui.focusStack===id) ui.focusStack = null;
+    save(); closeSheet(); ui.screen='stacks'; render();
+    toast('Stack deleted');
+  },
+  'stack-emoji': function(el){ var st = stackById(ui.editStackId); if(st){ st.emoji = el.dataset.em; save(); render(); } },
+  'stack-color': function(el){ var st = stackById(ui.editStackId); if(st){ st.color = el.dataset.color; save(); render(); } },
+  'use-today': function(el){
+    var id = el.dataset.id, t = todayYmd();
+    var cur = activeStackIds(t).slice();
+    if(cur.indexOf(id)<0) cur.push(id);
+    var order = state.stacks.map(function(s){ return s.id; });
+    cur.sort(function(a,b){ return order.indexOf(a)-order.indexOf(b); });
+    state.schedule[t] = cur;
+    save(); ui.date = t; ui.screen='today'; render();
+    toast(cur.length>1 ? 'Added to today' : 'Following it today');
+  },
+  'drop-today': function(el){
+    var id = el.dataset.id, t = todayYmd();
+    state.schedule[t] = activeStackIds(t).filter(function(x){ return x!==id; });
+    if(ui.focusStack===id) ui.focusStack = null;
+    save(); render();
+    toast('Removed from today');
+  },
+  'add-item': function(){ modalItem(null); },
+  'edit-item': function(el){ modalItem(el.dataset.id); },
+  'del-item': function(el){
+    var st = stackById(ui.editStackId); if(!st) return;
+    st.items = st.items.filter(function(i){ return i.id!==el.dataset.id; });
+    save(); render(); toast('Removed');
+  },
+  'item-pick': function(el){
+    var e = LIB_BY_KEY[el.dataset.lib] || state.custom.find(function(x){return x.key===el.dataset.lib;});
+    if(!e) return;
+    itemDraft.libKey = e.key; itemDraft.name = e.name; itemDraft.form = e.form;
+    itemDraft.dose = suggestDose(e.dose);
+    itemDraft.timing = [e.when || 'anytime'];
+    renderItemSheet(false);
+  },
+  'item-custom': function(){ itemDraft.name = ' '; renderItemSheet(false); setTimeout(function(){
+      var el = sheetEl.querySelector('[data-field="item-name"]'); if(el){ el.value=''; itemDraft.name=''; el.focus(); }
+    }, 60); },
+  'item-form': function(el){ itemDraft.form = el.dataset.form; renderItemSheet(false); },
+  'item-time': function(el){
+    var t = el.dataset.time, i = itemDraft.timing.indexOf(t);
+    if(i>=0){ if(itemDraft.timing.length>1) itemDraft.timing.splice(i,1); }
+    else itemDraft.timing.push(t);
+    itemDraft.timing.sort(function(a,b){ return TIME_ORDER[a]-TIME_ORDER[b]; });
+    /* re-render preserving whether it's an edit */
+    var st = stackById(ui.editStackId);
+    var isEdit = !!(st && st.items.some(function(x){return x.id===itemDraft.id;}));
+    renderItemSheet(isEdit);
+  },
+  'item-save': function(){
+    var st = stackById(ui.editStackId); if(!st) return;
+    var d = itemDraft;
+    if(!d.name || !d.name.trim()){ toast('Give it a name first','warn'); return; }
+    d.name = d.name.trim();
+    if(!d.timing.length) d.timing = ['anytime'];
+    var idx = st.items.findIndex(function(x){ return x.id===d.id; });
+    if(idx>=0) st.items[idx] = d; else st.items.push(d);
+    save(); closeSheet(); render();
+    toast(idx>=0 ? 'Saved' : 'Added to stack');
+  },
+  'hist-week': function(el){
+    var n = ui.histWeek + parseInt(el.dataset.delta,10);
+    ui.histWeek = Math.min(0, n);
+    render();
+  },
+  'hist-month': function(el){
+    var n = ui.histMonth + parseInt(el.dataset.delta,10);
+    ui.histMonth = Math.min(0, n);
+    render();
+  },
+  'lib-cat': function(el){ ui.libCat = el.dataset.cat; render(); },
+  'export-json': function(){ exportJson(); },
+  'export-csv': function(){ exportCsv(); },
+  'import-json': function(){ importJson(); },
+  'erase': function(){ modalConfirm('Erase everything?', 'Every stack, every logged dose and all history is permanently removed from this browser. Export a backup first if you might want it back.', 'Erase all data', 'erase-yes'); },
+  'erase-yes': function(){
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    state = seedState(); state.seenIntro = true; save();
+    ui.date = todayYmd(); ui.screen='today';
+    closeSheet(); render(); toast('All data erased');
+  },
+  'intro-done': function(){ state.seenIntro = true; save(); closeSheet(); }
+};
+
+document.addEventListener('click', function(ev){
+  var el = ev.target.closest('[data-act]');
+  if(!el) return;
+  var act = el.dataset.act;
+  var fn = ACTIONS[act];
+  if(!fn) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  fn(el, ev);
+});
+document.addEventListener('change', function(ev){
+  var el = ev.target.closest('[data-act="set-default"]');
+  if(el) ACTIONS['set-default'](el);
+});
+document.addEventListener('input', function(ev){
+  var el = ev.target;
+  if(el.dataset && el.dataset.field==='stack-name'){
+    var st = stackById(ui.editStackId);
+    if(st){ st.name = el.value; save(); }
+  }
+  if(el.dataset && el.dataset.field==='lib-search'){
+    ui.libSearch = el.value;
+    var pos = el.selectionStart;
+    render();
+    var again = appEl.querySelector('[data-field="lib-search"]');
+    if(again){ again.focus(); try{ again.setSelectionRange(pos,pos); }catch(e){} }
+  }
+});
+document.addEventListener('keydown', function(ev){
+  if(ev.key==='Escape' && modalOpen) closeSheet();
+});
+
+/* ================= INIT ================= */
+function init(){
+  appEl = document.getElementById('app');
+  navEl = document.getElementById('nav');
+  sheetEl = document.getElementById('sheet');
+  modalRoot = document.getElementById('modalRoot');
+  toastEl = document.getElementById('toast');
+  load();
+  ui.date = todayYmd();
+  render();
+  if(!state.seenIntro) setTimeout(modalIntro, 420);
+  /* roll date over if the app is left open past midnight */
+  setInterval(function(){
+    if(ui.screen==='today' && ui.date !== todayYmd() && !modalOpen){
+      ui.date = todayYmd(); render();
+    }
+  }, 60000);
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+</script>
+</body>
+</html>
